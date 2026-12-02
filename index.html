@@ -1,74 +1,232 @@
-          <h3>${equipamento.nome}</h3>
+<!DOCTYPE html>
+<html lang="pt-BR">
 
-          <p>
-            <strong>Fabricante:</strong>
-            ${equipamento.fabricante}
-          </p>
+<head>
+    <meta charset="UTF-8">
 
-          <p>
-            <strong>TAG:</strong>
-            ${equipamento.tag}
-          </p>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-          <span class="status">
-            Aguardando dados ALS
-          </span>
-        `;
+    <title>Portal de Confiabilidade RTG</title>
 
-        cartao.addEventListener("click", function () {
-          abrirDetalhes(equipamento);
-        });
+    <link rel="stylesheet" href="estilo.css">
+</head>
 
-        grade.appendChild(cartao);
-      });
-    }
+<body>
 
-    function abrirDetalhes(equipamento) {
-      tituloModal.textContent = equipamento.nome;
+    <header class="cabecalho">
+        <div class="container">
 
-      subtituloModal.textContent =
-        equipamento.fabricante + " | TAG " + equipamento.tag;
+            <h1>Portal de Confiabilidade RTG</h1>
 
-      fundoModal.classList.add("aberto");
-    }
+            <p>
+                Rastreabilidade de motores e análises de óleo ALS
+            </p>
 
-    function fecharDetalhes() {
-      fundoModal.classList.remove("aberto");
-    }
+        </div>
+    </header>
 
-    pesquisa.addEventListener("input", function () {
-      const termo = pesquisa.value.trim().toLowerCase();
+    <nav class="menu">
+        <div class="container menu-conteudo">
 
-      const filtrados = equipamentos.filter(function (equipamento) {
-        return (
-          equipamento.nome.toLowerCase().includes(termo) ||
-          equipamento.fabricante.toLowerCase().includes(termo) ||
-          String(equipamento.tag).includes(termo)
-        );
-      });
+            <button class="botao-menu ativo" type="button">
+                Painel geral
+            </button>
 
-      mostrarEquipamentos(filtrados);
-    });
+            <button class="botao-menu" type="button">
+                Histórico de análises
+            </button>
 
-    fecharModal.addEventListener("click", fecharDetalhes);
+            <button class="botao-menu" type="button">
+                Equipamentos
+            </button>
 
-    fundoModal.addEventListener("click", function (evento) {
-      if (evento.target === fundoModal) {
-        fecharDetalhes();
-      }
-    });
+            <button class="botao-menu" type="button">
+                Rastreabilidade de motores
+            </button>
 
-    document.addEventListener("keydown", function (evento) {
-      if (evento.key === "Escape") {
-        fecharDetalhes();
-      }
-    });
+            <button class="botao-menu" type="button">
+                Importar laudos ALS
+            </button>
 
-    document.getElementById("totalRtg").textContent =
-      equipamentos.length;
+        </div>
+    </nav>
 
-    mostrarEquipamentos(equipamentos);
-  </script>
+    <main class="container conteudo-principal">
+
+        <section class="cards">
+
+            <article class="card card-azul">
+
+                <span>RTGs monitorados</span>
+
+                <strong id="totalRtg">
+                    0
+                </strong>
+
+            </article>
+
+            <article class="card card-verde">
+
+                <span>Resultados normais</span>
+
+                <strong id="totalNormal">
+                    0
+                </strong>
+
+            </article>
+
+            <article class="card card-amarelo">
+
+                <span>Resultados anormais</span>
+
+                <strong id="totalAnormal">
+                    0
+                </strong>
+
+            </article>
+
+            <article class="card card-vermelho">
+
+                <span>Resultados críticos</span>
+
+                <strong id="totalCritico">
+                    0
+                </strong>
+
+            </article>
+
+        </section>
+
+        <section class="painel">
+
+            <div class="painel-topo">
+
+                <div>
+                    <h2>Equipamentos RTG</h2>
+
+                    <p>
+                        Selecione um equipamento para visualizar os detalhes.
+                    </p>
+                </div>
+
+                <input
+                    id="campoPesquisa"
+                    type="search"
+                    placeholder="Pesquisar RTG, fabricante ou TAG"
+                    aria-label="Pesquisar equipamentos"
+                >
+
+            </div>
+
+            <div
+                id="listaEquipamentos"
+                class="grade-equipamentos"
+            >
+                <p class="mensagem-carregamento">
+                    Carregando equipamentos...
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <div
+        id="fundoModal"
+        class="fundo-modal"
+        aria-hidden="true"
+    >
+
+        <section
+            class="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tituloModal"
+        >
+
+            <div class="modal-topo">
+
+                <div>
+                    <h2 id="tituloModal">
+                        Equipamento
+                    </h2>
+
+                    <p id="subtituloModal">
+                        Informações do equipamento
+                    </p>
+                </div>
+
+                <button
+                    id="botaoFecharModal"
+                    class="botao-fechar"
+                    type="button"
+                    aria-label="Fechar detalhes"
+                >
+                    ×
+                </button>
+
+            </div>
+
+            <div class="detalhes">
+
+                <article class="detalhe">
+
+                    <span>Motor atual</span>
+
+                    <strong id="motorAtual">
+                        A revisar
+                    </strong>
+
+                </article>
+
+                <article class="detalhe">
+
+                    <span>Última análise</span>
+
+                    <strong id="ultimaAnalise">
+                        Sem dados
+                    </strong>
+
+                </article>
+
+                <article class="detalhe">
+
+                    <span>Último frasco</span>
+
+                    <strong id="ultimoFrasco">
+                        Sem dados
+                    </strong>
+
+                </article>
+
+                <article class="detalhe">
+
+                    <span>Ordem de manutenção</span>
+
+                    <strong id="ordemManutencao">
+                        Sem dados
+                    </strong>
+
+                </article>
+
+            </div>
+
+            <div class="aviso">
+
+                Os dados dos motores e dos laudos ALS serão adicionados
+                após a revisão das informações de rastreabilidade.
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <script src="script.js"></script>
 
 </body>
+
 </html>
