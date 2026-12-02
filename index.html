@@ -1,70 +1,74 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <h3>${equipamento.nome}</h3>
 
-    <title>Portal RTG</title>
+          <p>
+            <strong>Fabricante:</strong>
+            ${equipamento.fabricante}
+          </p>
 
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f3f6f9;
-            color: #1d2935;
-        }
+          <p>
+            <strong>TAG:</strong>
+            ${equipamento.tag}
+          </p>
 
-        header {
-            padding: 40px 20px;
-            background-color: #12355b;
-            color: white;
-            text-align: center;
-        }
+          <span class="status">
+            Aguardando dados ALS
+          </span>
+        `;
 
-        main {
-            width: 90%;
-            max-width: 900px;
-            margin: 30px auto;
-        }
+        cartao.addEventListener("click", function () {
+          abrirDetalhes(equipamento);
+        });
 
-        .card {
-            padding: 25px;
-            background-color: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
+        grade.appendChild(cartao);
+      });
+    }
 
-        h1 {
-            margin: 0;
-        }
+    function abrirDetalhes(equipamento) {
+      tituloModal.textContent = equipamento.nome;
 
-        .sucesso {
-            color: #168a5b;
-            font-weight: bold;
-        }
-    </style>
-</head>
+      subtituloModal.textContent =
+        equipamento.fabricante + " | TAG " + equipamento.tag;
 
-<body>
+      fundoModal.classList.add("aberto");
+    }
 
-    <header>
-        <h1>Portal de Confiabilidade RTG</h1>
-        <p>Rastreabilidade de motores e análises de óleo</p>
-    </header>
+    function fecharDetalhes() {
+      fundoModal.classList.remove("aberto");
+    }
 
-    <main>
-        <section class="card">
-            <h2>Primeiro teste</h2>
+    pesquisa.addEventListener("input", function () {
+      const termo = pesquisa.value.trim().toLowerCase();
 
-            <p class="sucesso">
-                Se esta mensagem apareceu, o site foi publicado corretamente.
-            </p>
+      const filtrados = equipamentos.filter(function (equipamento) {
+        return (
+          equipamento.nome.toLowerCase().includes(termo) ||
+          equipamento.fabricante.toLowerCase().includes(termo) ||
+          String(equipamento.tag).includes(termo)
+        );
+      });
 
-            <p>
-                Próxima etapa: adicionar os 40 equipamentos RTG.
-            </p>
-        </section>
-    </main>
+      mostrarEquipamentos(filtrados);
+    });
+
+    fecharModal.addEventListener("click", fecharDetalhes);
+
+    fundoModal.addEventListener("click", function (evento) {
+      if (evento.target === fundoModal) {
+        fecharDetalhes();
+      }
+    });
+
+    document.addEventListener("keydown", function (evento) {
+      if (evento.key === "Escape") {
+        fecharDetalhes();
+      }
+    });
+
+    document.getElementById("totalRtg").textContent =
+      equipamentos.length;
+
+    mostrarEquipamentos(equipamentos);
+  </script>
 
 </body>
 </html>
