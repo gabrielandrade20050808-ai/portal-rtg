@@ -1,5 +1,5 @@
 /* ==================================================
-   EQUIPAMENTOS INICIAIS
+   EQUIPAMENTOS RTG
 ================================================== */
 
 const equipamentos = [
@@ -51,11 +51,420 @@ const equipamentos = [
 
 
 /* ==================================================
+   CARGA INICIAL DA PLANILHA
+
+   Estes registros representam o estado inicial
+   registrado na planilha.
+
+   A carga inicial:
+   - não cria movimentações;
+   - não cria trocas fictícias;
+   - marca todos os dados como A revisar;
+   - pode ser executada somente quando não houver
+     motores cadastrados.
+================================================== */
+
+const motoresCargaInicial = [
+    {
+        equipamento: "RTG-01",
+        numero: "CRG14018",
+        data: "2023-04-14",
+        om: "158909",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-03",
+        numero: "25439099",
+        data: "2023-12-04",
+        om: "",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "OM não informada na base inicial."
+    },
+    {
+        equipamento: "RTG-04",
+        numero: "CRH14018",
+        data: "2025-08-29",
+        om: "279539",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Existe possível divergência com o histórico. Conferir antes de confirmar."
+    },
+    {
+        equipamento: "RTG-05",
+        numero: "30369667",
+        data: "2024-04-25",
+        om: "205278",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-06",
+        numero: "30372925",
+        data: "2023-07-31",
+        om: "",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Existe possível troca posterior sem número do motor preenchido. Conferir."
+    },
+    {
+        equipamento: "RTG-08",
+        numero: "80401836",
+        data: "2023-05-22",
+        om: "",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-09",
+        numero: "80396976",
+        data: "2023-06-26",
+        om: "",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-10",
+        numero: "80536962",
+        data: "2025-01-03",
+        om: "",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-11",
+        numero: "79303787",
+        data: "2025-08-04",
+        om: "275861",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-12",
+        numero: "79303790",
+        data: "2023-12-14",
+        om: "187805",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-13",
+        numero: "79453828",
+        data: "2025-12-06",
+        om: "",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "OM não informada na base inicial."
+    },
+    {
+        equipamento: "RTG-14",
+        numero: "80699456",
+        data: "2026-05-04",
+        om: "319669",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Conferir horímetro, pois foram encontrados valores incompatíveis."
+    },
+    {
+        equipamento: "RTG-15",
+        numero: "79608931",
+        data: "2022-09-27",
+        om: "",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-16",
+        numero: "80536966",
+        data: "2024-04-26",
+        om: "",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Existe possível motor posterior no histórico. Conferir antes de confirmar."
+    },
+    {
+        equipamento: "RTG-17",
+        numero: "80699454",
+        data: "2026-08-28",
+        om: "331939",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Conferir horímetro da instalação."
+    },
+    {
+        equipamento: "RTG-18",
+        numero: "80715861",
+        data: "2026-01-27",
+        om: "249226",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Conferir horímetro atual."
+    },
+    {
+        equipamento: "RTG-19",
+        numero: "79749484",
+        data: "2022-09-26",
+        om: "135401",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-20",
+        numero: "79701414",
+        data: "2021-02-19",
+        om: "73499",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-21",
+        numero: "79701421",
+        data: "2023-11-30",
+        om: "181263",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-22",
+        numero: "79727097",
+        data: "2024-11-08",
+        om: "234015",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-23",
+        numero: "79701420",
+        data: "2022-12-15",
+        om: "144727",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-24",
+        numero: "79701419",
+        data: "2023-11-27",
+        om: "184859",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-25",
+        numero: "79479511",
+        data: "2026-04-08",
+        om: "316920",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Existe possível movimentação posterior envolvendo o RTG-29. Conferir."
+    },
+    {
+        equipamento: "RTG-26",
+        numero: "79479509",
+        data: "2026-03-20",
+        om: "312962",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-27",
+        numero: "79479504",
+        data: "2025-12-06",
+        om: "",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "OM não informada na base inicial."
+    },
+    {
+        equipamento: "RTG-28",
+        numero: "79303791",
+        data: "2022-12-22",
+        om: "145336",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-29",
+        numero: "79479508",
+        data: "2021-04-16",
+        om: "78173",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Existe possível movimentação posterior envolvendo o RTG-25. Conferir."
+    },
+    {
+        equipamento: "RTG-30",
+        numero: "79701416",
+        data: "2022-08-01",
+        om: "129408",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-31",
+        numero: "37289669",
+        data: "2024-01-22",
+        om: "192811",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-32",
+        numero: "37289666",
+        data: "2024-01-22",
+        om: "192812",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-33",
+        numero: "37289668",
+        data: "2024-01-22",
+        om: "192813",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-34",
+        numero: "37289671",
+        data: "2024-01-22",
+        om: "192814",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-35",
+        numero: "37289664",
+        data: "2024-01-22",
+        om: "192815",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-36",
+        numero: "37289736",
+        data: "2024-01-22",
+        om: "192816",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-37",
+        numero: "37289680",
+        data: "2024-01-22",
+        om: "192817",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-38",
+        numero: "37289670",
+        data: "2024-01-22",
+        om: "192818",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-39",
+        numero: "37289684",
+        data: "2024-01-22",
+        om: "192819",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-40",
+        numero: "37289667",
+        data: "2024-01-22",
+        om: "192820",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    },
+    {
+        equipamento: "RTG-41",
+        numero: "37289665",
+        data: "2024-01-22",
+        om: "192821",
+        horimetro: "",
+        situacao: "A revisar",
+        origem: "Importação inicial",
+        observacao: "Importado da planilha Diesel engine control.xlsx."
+    }
+];
+
+
+/* ==================================================
    CHAVES DO ARMAZENAMENTO LOCAL
 ================================================== */
 
 const CHAVE_MOTORES = "portalRtg_motores";
 const CHAVE_MOVIMENTACOES = "portalRtg_movimentacoes";
+const CHAVE_CARGA_INICIAL = "portalRtg_cargaInicialRealizada";
 
 
 /* ==================================================
@@ -78,7 +487,7 @@ function lerDados(chave) {
 
         return [];
     } catch (erro) {
-        console.error("Erro ao ler os dados:", erro);
+        console.error("Erro ao consultar os dados:", erro);
         return [];
     }
 }
@@ -208,11 +617,6 @@ function formatarData(data) {
     return partes[2] + "/" + partes[1] + "/" + partes[0];
 }
 
-function criarTexto(elemento, texto) {
-    elemento.textContent = texto;
-    return elemento;
-}
-
 
 /* ==================================================
    CARTÕES DOS EQUIPAMENTOS
@@ -226,30 +630,24 @@ function criarCartaoEquipamento(equipamento) {
     cartao.tabIndex = 0;
 
     const titulo = document.createElement("h3");
-    criarTexto(titulo, equipamento.nome);
+    titulo.textContent = equipamento.nome;
 
     const fabricante = document.createElement("p");
-    criarTexto(
-        fabricante,
-        "Fabricante: " + equipamento.fabricante
-    );
+    fabricante.textContent =
+        "Fabricante: " + equipamento.fabricante;
 
     const tag = document.createElement("p");
-    criarTexto(tag, "TAG: " + equipamento.tag);
+    tag.textContent = "TAG: " + equipamento.tag;
 
     const motorTexto = document.createElement("strong");
     motorTexto.className = "motor-cartao";
 
     if (motor) {
-        criarTexto(
-            motorTexto,
-            "Motor atual: " + motor.numero
-        );
+        motorTexto.textContent =
+            "Motor atual: " + motor.numero;
     } else {
-        criarTexto(
-            motorTexto,
-            "Motor atual: Não cadastrado"
-        );
+        motorTexto.textContent =
+            "Motor atual: Não cadastrado";
     }
 
     const status = document.createElement("span");
@@ -257,13 +655,13 @@ function criarCartaoEquipamento(equipamento) {
 
     if (!motor) {
         status.classList.add("status-sem-motor");
-        criarTexto(status, "Sem motor cadastrado");
+        status.textContent = "Sem motor cadastrado";
     } else if (motor.situacao === "Confirmado") {
         status.classList.add("status-confirmado");
-        criarTexto(status, "Confirmado");
+        status.textContent = "Confirmado";
     } else {
         status.classList.add("status-revisar");
-        criarTexto(status, "A revisar");
+        status.textContent = "A revisar";
     }
 
     cartao.appendChild(titulo);
@@ -291,6 +689,7 @@ function mostrarEquipamentos(lista) {
 
     if (lista.length === 0) {
         const mensagem = document.createElement("p");
+
         mensagem.className = "mensagem-vazia";
         mensagem.textContent =
             "Nenhum equipamento foi encontrado.";
@@ -392,16 +791,26 @@ function abrirDetalhes(equipamento) {
 
     if (motor) {
         motorAtualModal.textContent = motor.numero;
-        situacaoMotorModal.textContent = motor.situacao;
+        situacaoMotorModal.textContent =
+            motor.situacao;
+
         ultimaMovimentacaoModal.textContent =
             formatarData(motor.data);
+
         ordemManutencaoModal.textContent =
             motor.om || "Não informada";
     } else {
-        motorAtualModal.textContent = "Não cadastrado";
-        situacaoMotorModal.textContent = "Sem dados";
-        ultimaMovimentacaoModal.textContent = "Sem dados";
-        ordemManutencaoModal.textContent = "Sem dados";
+        motorAtualModal.textContent =
+            "Não cadastrado";
+
+        situacaoMotorModal.textContent =
+            "Sem dados";
+
+        ultimaMovimentacaoModal.textContent =
+            "Sem dados";
+
+        ordemManutencaoModal.textContent =
+            "Sem dados";
     }
 
     fundoModal.classList.add("aberto");
@@ -429,19 +838,6 @@ document.addEventListener("keydown", function (evento) {
         fecharDetalhes();
     }
 });
-
-botaoMovimentarModal.addEventListener(
-    "click",
-    function () {
-        fecharDetalhes();
-        abrirTela("movimentar");
-
-        equipamentoMovimentacao.value =
-            equipamentoAberto;
-
-        atualizarMotorAtualFormulario();
-    }
-);
 
 
 /* ==================================================
@@ -488,9 +884,8 @@ const mensagemFormulario =
     document.getElementById("mensagemFormulario");
 
 const botaoLimparFormulario =
-    document.getElementById(
-        "botaoLimparFormulario"
-    );
+    document.getElementById("botaoLimparFormulario");
+
 
 function preencherListaRtg() {
     const valorAtual = equipamentoMovimentacao.value;
@@ -508,9 +903,11 @@ function preencherListaRtg() {
     );
 
     equipamentos.forEach(function (equipamento) {
-        const opcao = document.createElement("option");
+        const opcao =
+            document.createElement("option");
 
         opcao.value = equipamento.nome;
+
         opcao.textContent =
             equipamento.nome +
             " | TAG " +
@@ -575,6 +972,19 @@ function limparFormulario() {
 botaoLimparFormulario.addEventListener(
     "click",
     limparFormulario
+);
+
+botaoMovimentarModal.addEventListener(
+    "click",
+    function () {
+        fecharDetalhes();
+        abrirTela("movimentar");
+
+        equipamentoMovimentacao.value =
+            equipamentoAberto;
+
+        atualizarMotorAtualFormulario();
+    }
 );
 
 formularioMovimentacao.addEventListener(
@@ -676,7 +1086,8 @@ formularioMovimentacao.addEventListener(
             horimetro:
                 horimetroMovimentacao.value.trim(),
             situacao: situacaoMovimentacao.value,
-            motivo: motivoMovimentacao.value.trim()
+            motivo: motivoMovimentacao.value.trim(),
+            origem: "Registro manual"
         };
 
         movimentacoes.unshift(novaMovimentacao);
@@ -695,7 +1106,10 @@ formularioMovimentacao.addEventListener(
                 situacao:
                     situacaoMovimentacao.value,
                 horimetro:
-                    horimetroMovimentacao.value.trim()
+                    horimetroMovimentacao.value.trim(),
+                origem: "Registro manual",
+                observacao:
+                    motivoMovimentacao.value.trim()
             });
         }
 
@@ -785,7 +1199,9 @@ function mostrarHistorico() {
         ];
 
         valores.forEach(function (valor) {
-            const celula = document.createElement("td");
+            const celula =
+                document.createElement("td");
+
             celula.textContent = valor;
             linha.appendChild(celula);
         });
@@ -860,6 +1276,102 @@ function atualizarIndicadores() {
 
 
 /* ==================================================
+   CARGA INICIAL DA PLANILHA
+================================================== */
+
+const botaoCargaInicial =
+    document.getElementById("botaoCargaInicial");
+
+const mensagemCargaInicial =
+    document.getElementById(
+        "mensagemCargaInicial"
+    );
+
+function mostrarMensagemCarga(mensagem, tipo) {
+    mensagemCargaInicial.textContent = mensagem;
+    mensagemCargaInicial.className =
+        "mensagem-formulario " + tipo;
+}
+
+function atualizarBotaoCargaInicial() {
+    const foiRealizada =
+        localStorage.getItem(CHAVE_CARGA_INICIAL)
+        === "sim";
+
+    if (foiRealizada || motores.length > 0) {
+        botaoCargaInicial.textContent =
+            "Carga inicial já realizada";
+
+        botaoCargaInicial.disabled = true;
+
+        botaoCargaInicial.style.opacity = "0.6";
+        botaoCargaInicial.style.cursor = "not-allowed";
+    } else {
+        botaoCargaInicial.textContent =
+            "Carregar motores da planilha";
+
+        botaoCargaInicial.disabled = false;
+
+        botaoCargaInicial.style.opacity = "1";
+        botaoCargaInicial.style.cursor = "pointer";
+    }
+}
+
+botaoCargaInicial.addEventListener(
+    "click",
+    function () {
+        if (motores.length > 0) {
+            mostrarMensagemCarga(
+                "A carga não pode ser executada porque já existem motores cadastrados. Exporte um backup e apague os dados locais antes de efetuar uma nova carga.",
+                "erro"
+            );
+            return;
+        }
+
+        const confirmar = window.confirm(
+            "Serão carregados os motores atuais da planilha. Todos entrarão como A revisar e nenhuma movimentação será criada. Deseja continuar?"
+        );
+
+        if (!confirmar) {
+            return;
+        }
+
+        motores = motoresCargaInicial.map(
+            function (motor) {
+                return {
+                    numero: motor.numero,
+                    equipamento: motor.equipamento,
+                    data: motor.data,
+                    om: motor.om,
+                    horimetro: motor.horimetro,
+                    situacao: motor.situacao,
+                    origem: motor.origem,
+                    observacao: motor.observacao
+                };
+            }
+        );
+
+        salvarDados(CHAVE_MOTORES, motores);
+
+        localStorage.setItem(
+            CHAVE_CARGA_INICIAL,
+            "sim"
+        );
+
+        atualizarTudo();
+
+        mostrarMensagemCarga(
+            motores.length +
+            " motores foram carregados. O RTG-02 permaneceu sem motor cadastrado. Todos os registros foram marcados como A revisar.",
+            "sucesso"
+        );
+
+        atualizarBotaoCargaInicial();
+    }
+);
+
+
+/* ==================================================
    BACKUP
 ================================================== */
 
@@ -876,9 +1388,13 @@ botaoExportarBackup.addEventListener(
     "click",
     function () {
         const backup = {
-            versao: 1,
+            versao: 2,
             exportadoEm:
                 new Date().toISOString(),
+            cargaInicialRealizada:
+                localStorage.getItem(
+                    CHAVE_CARGA_INICIAL
+                ) === "sim",
             motores: motores,
             movimentacoes: movimentacoes
         };
@@ -968,6 +1484,20 @@ arquivoBackup.addEventListener(
                     movimentacoes
                 );
 
+                if (
+                    backup.cargaInicialRealizada ||
+                    motores.length > 0
+                ) {
+                    localStorage.setItem(
+                        CHAVE_CARGA_INICIAL,
+                        "sim"
+                    );
+                } else {
+                    localStorage.removeItem(
+                        CHAVE_CARGA_INICIAL
+                    );
+                }
+
                 atualizarTudo();
 
                 window.alert(
@@ -1001,10 +1531,16 @@ botaoApagarDados.addEventListener(
         movimentacoes = [];
 
         localStorage.removeItem(CHAVE_MOTORES);
-
         localStorage.removeItem(
             CHAVE_MOVIMENTACOES
         );
+        localStorage.removeItem(
+            CHAVE_CARGA_INICIAL
+        );
+
+        mensagemCargaInicial.textContent = "";
+        mensagemCargaInicial.className =
+            "mensagem-formulario";
 
         atualizarTudo();
 
@@ -1024,6 +1560,7 @@ function atualizarTudo() {
     mostrarCadastroEquipamentos();
     mostrarHistorico();
     atualizarIndicadores();
+    atualizarBotaoCargaInicial();
 }
 
 
