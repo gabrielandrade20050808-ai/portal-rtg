@@ -11,7 +11,7 @@
 
     <title>Portal de Confiabilidade RTG</title>
 
-    <link rel="stylesheet" href="./style.css?v=4">
+    <link rel="stylesheet" href="./style.css?v=5">
 </head>
 
 <body>
@@ -48,7 +48,7 @@
                 class="botao-menu"
                 type="button"
             >
-                Histórico de movimentações
+                Histórico de motores
             </button>
 
             <button
@@ -68,11 +68,11 @@
             </button>
 
             <button
-                id="botaoBackup"
+                id="botaoDados"
                 class="botao-menu"
                 type="button"
             >
-                Backup
+                Dados e backup
             </button>
 
         </div>
@@ -83,9 +83,7 @@
     <main class="container conteudo-principal">
 
 
-        <!-- =========================================
-             PAINEL GERAL
-        ========================================== -->
+        <!-- PAINEL GERAL -->
 
         <section
             id="telaPainel"
@@ -107,7 +105,7 @@
 
                 <article class="card card-verde">
 
-                    <span>Motores cadastrados</span>
+                    <span>Motores atuais</span>
 
                     <strong id="totalMotores">
                         0
@@ -129,9 +127,9 @@
 
                 <article class="card card-vermelho">
 
-                    <span>Total de movimentações</span>
+                    <span>Registros históricos</span>
 
-                    <strong id="totalMovimentacoes">
+                    <strong id="totalHistorico">
                         0
                     </strong>
 
@@ -149,7 +147,7 @@
                         <h2>Equipamentos RTG</h2>
 
                         <p>
-                            Selecione um equipamento para visualizar os detalhes.
+                            Pesquise e selecione um equipamento.
                         </p>
 
                     </div>
@@ -168,22 +166,14 @@
                 <div
                     id="listaEquipamentos"
                     class="grade-equipamentos"
-                >
-
-                    <p class="mensagem-carregamento">
-                        Carregando equipamentos...
-                    </p>
-
-                </div>
+                ></div>
 
             </section>
 
         </section>
 
 
-        <!-- =========================================
-             HISTÓRICO DE MOVIMENTAÇÕES
-        ========================================== -->
+        <!-- HISTÓRICO DE MOTORES -->
 
         <section
             id="telaHistorico"
@@ -196,10 +186,11 @@
 
                     <div>
 
-                        <h2>Histórico de movimentações</h2>
+                        <h2>Histórico de motores</h2>
 
                         <p>
-                            Registro de instalações, remoções e trocas de motores.
+                            Passagens importadas da aba Engine LOG e
+                            movimentações registradas no portal.
                         </p>
 
                     </div>
@@ -212,8 +203,25 @@
                     <input
                         id="pesquisaHistorico"
                         type="search"
-                        placeholder="Pesquisar RTG, motor ou OM"
+                        placeholder="Pesquisar RTG, motor, OM ou observação"
                     >
+
+
+                    <select id="filtroOrigem">
+
+                        <option value="">
+                            Todas as origens
+                        </option>
+
+                        <option value="Engine LOG">
+                            Engine LOG
+                        </option>
+
+                        <option value="Portal">
+                            Portal
+                        </option>
+
+                    </select>
 
 
                     <select id="filtroSituacao">
@@ -230,6 +238,10 @@
                             Confirmado
                         </option>
 
+                        <option value="Alerta">
+                            Alerta
+                        </option>
+
                     </select>
 
                 </div>
@@ -242,11 +254,13 @@
                         <thead>
 
                             <tr>
-                                <th>Data</th>
                                 <th>Equipamento</th>
-                                <th>Motor retirado</th>
-                                <th>Motor instalado</th>
+                                <th>Motor</th>
+                                <th>Entrada</th>
+                                <th>Saída</th>
                                 <th>OM</th>
+                                <th>Horas</th>
+                                <th>Origem</th>
                                 <th>Situação</th>
                             </tr>
 
@@ -257,8 +271,8 @@
 
                             <tr>
 
-                                <td colspan="6">
-                                    Nenhuma movimentação registrada.
+                                <td colspan="8">
+                                    Nenhum registro encontrado.
                                 </td>
 
                             </tr>
@@ -274,9 +288,7 @@
         </section>
 
 
-        <!-- =========================================
-             EQUIPAMENTOS
-        ========================================== -->
+        <!-- EQUIPAMENTOS -->
 
         <section
             id="telaEquipamentos"
@@ -289,10 +301,10 @@
 
                     <div>
 
-                        <h2>Cadastro de equipamentos</h2>
+                        <h2>Equipamentos</h2>
 
                         <p>
-                            Relação dos RTGs e respectivos motores atuais.
+                            Motores atuais e quantidade de passagens históricas.
                         </p>
 
                     </div>
@@ -310,9 +322,7 @@
         </section>
 
 
-        <!-- =========================================
-             MOVIMENTAR MOTOR
-        ========================================== -->
+        <!-- MOVIMENTAR MOTOR -->
 
         <section
             id="telaMovimentar"
@@ -328,7 +338,8 @@
                         <h2>Movimentar motor</h2>
 
                         <p>
-                            Registre instalação, remoção, troca ou transferência.
+                            Registre instalação, troca ou remoção.
+                            O evento será incluído no histórico.
                         </p>
 
                     </div>
@@ -341,10 +352,10 @@
                     <div class="grade-formulario">
 
 
-                        <div class="campo campo-largo">
+                        <div class="campo">
 
                             <label for="tipoMovimentacao">
-                                Tipo de movimentação
+                                Tipo
                             </label>
 
                             <select
@@ -353,7 +364,7 @@
                             >
 
                                 <option value="Troca">
-                                    Troca de motor
+                                    Troca
                                 </option>
 
                                 <option value="Instalação">
@@ -364,16 +375,12 @@
                                     Remoção
                                 </option>
 
-                                <option value="Transferência">
-                                    Transferência
-                                </option>
-
                             </select>
 
                         </div>
 
 
-                        <div class="campo campo-largo">
+                        <div class="campo">
 
                             <label for="equipamentoMovimentacao">
                                 Equipamento
@@ -385,7 +392,7 @@
                             >
 
                                 <option value="">
-                                    Selecione o RTG
+                                    Selecione
                                 </option>
 
                             </select>
@@ -396,7 +403,7 @@
                         <div class="campo">
 
                             <label for="motorAtualFormulario">
-                                Motor atualmente registrado
+                                Motor atual
                             </label>
 
                             <input
@@ -418,7 +425,7 @@
                             <input
                                 id="motorInstalado"
                                 type="text"
-                                placeholder="Exemplo: 00522QSK19"
+                                placeholder="Número de série"
                             >
 
                         </div>
@@ -427,7 +434,7 @@
                         <div class="campo">
 
                             <label for="dataMovimentacao">
-                                Data da movimentação
+                                Data
                             </label>
 
                             <input
@@ -442,13 +449,13 @@
                         <div class="campo">
 
                             <label for="ordemManutencaoFormulario">
-                                Número da OM
+                                OM
                             </label>
 
                             <input
                                 id="ordemManutencaoFormulario"
                                 type="text"
-                                placeholder="Exemplo: 12345678"
+                                placeholder="Número da OM"
                             >
 
                         </div>
@@ -464,8 +471,7 @@
                                 id="horimetroMovimentacao"
                                 type="number"
                                 min="0"
-                                step="1"
-                                placeholder="Exemplo: 18450"
+                                placeholder="Horímetro do equipamento"
                             >
 
                         </div>
@@ -474,13 +480,10 @@
                         <div class="campo">
 
                             <label for="situacaoMovimentacao">
-                                Situação da informação
+                                Situação
                             </label>
 
-                            <select
-                                id="situacaoMovimentacao"
-                                required
-                            >
+                            <select id="situacaoMovimentacao">
 
                                 <option value="A revisar">
                                     A revisar
@@ -498,13 +501,13 @@
                         <div class="campo campo-total">
 
                             <label for="motivoMovimentacao">
-                                Motivo ou observação
+                                Observação
                             </label>
 
                             <textarea
                                 id="motivoMovimentacao"
                                 rows="4"
-                                placeholder="Descreva o motivo da movimentação"
+                                placeholder="Motivo ou observação da movimentação"
                             ></textarea>
 
                         </div>
@@ -546,12 +549,10 @@
         </section>
 
 
-        <!-- =========================================
-             BACKUP E CARGA INICIAL
-        ========================================== -->
+        <!-- DADOS E BACKUP -->
 
         <section
-            id="telaBackup"
+            id="telaDados"
             class="tela"
         >
 
@@ -564,7 +565,8 @@
                         <h2>Dados e backup</h2>
 
                         <p>
-                            Faça a carga inicial e mantenha cópias de segurança.
+                            Carga inicial, importação da aba Engine LOG
+                            e cópias de segurança.
                         </p>
 
                     </div>
@@ -575,17 +577,15 @@
                 <div class="backup-grade">
 
 
-                    <!-- CARGA INICIAL -->
+                    <!-- MOTORES ATUAIS -->
 
                     <article class="backup-card">
 
-                        <h3>Carga inicial da planilha</h3>
+                        <h3>Carga de motores atuais</h3>
 
                         <p>
-                            Carrega os motores atuais usando a planilha
-                            Diesel engine control.xlsx como base.
-                            Todos os registros serão marcados como
-                            A revisar.
+                            Carrega os motores atuais da planilha como
+                            “A revisar”, sem criar movimentações.
                         </p>
 
                         <button
@@ -593,8 +593,31 @@
                             class="botao-principal"
                             type="button"
                         >
-                            Carregar motores da planilha
+                            Carregar motores atuais
                         </button>
+
+                    </article>
+
+
+                    <!-- ENGINE LOG -->
+
+                    <article class="backup-card">
+
+                        <h3>Importar Engine LOG</h3>
+
+                        <p>
+                            No Excel, salve somente a aba Engine LOG
+                            como CSV UTF-8 e selecione o arquivo.
+                            Duplicidades exatas serão ignoradas.
+                        </p>
+
+                        <input
+                            id="arquivoEngineLog"
+                            type="file"
+                            accept=".csv,text/csv"
+                        >
+
+                        <small id="resumoEngineLog"></small>
 
                     </article>
 
@@ -606,8 +629,8 @@
                         <h3>Exportar backup</h3>
 
                         <p>
-                            Baixe os motores e as movimentações em um
-                            arquivo JSON.
+                            Baixa motores atuais, histórico e
+                            movimentações em arquivo JSON.
                         </p>
 
                         <button
@@ -628,8 +651,7 @@
                         <h3>Importar backup</h3>
 
                         <p>
-                            Restaure um arquivo de backup criado
-                            anteriormente pelo Portal RTG.
+                            Restaura um backup completo do Portal RTG.
                         </p>
 
                         <input
@@ -648,8 +670,7 @@
                         <h3>Apagar dados locais</h3>
 
                         <p>
-                            Remove os motores e as movimentações salvos
-                            neste navegador.
+                            Remove os dados salvos neste navegador.
                         </p>
 
                         <button
@@ -666,7 +687,7 @@
 
 
                 <div
-                    id="mensagemCargaInicial"
+                    id="mensagemDados"
                     class="mensagem-formulario"
                     aria-live="polite"
                 ></div>
@@ -674,9 +695,9 @@
 
                 <div class="aviso">
 
-                    Os registros ficam salvos somente neste navegador.
-                    Exporte um backup antes de limpar o navegador,
-                    trocar de computador ou fazer alterações importantes.
+                    Os dados ficam neste navegador.
+                    Exporte um backup após cada revisão ou
+                    importação importante.
 
                 </div>
 
@@ -687,9 +708,7 @@
     </main>
 
 
-    <!-- =========================================
-         JANELA DE DETALHES DO EQUIPAMENTO
-    ========================================== -->
+    <!-- JANELA DE DETALHES -->
 
     <div
         id="fundoModal"
@@ -712,9 +731,7 @@
                         Equipamento
                     </h2>
 
-                    <p id="subtituloModal">
-                        Informações do equipamento
-                    </p>
+                    <p id="subtituloModal"></p>
 
                 </div>
 
@@ -723,7 +740,7 @@
                     id="botaoFecharModal"
                     class="botao-fechar"
                     type="button"
-                    aria-label="Fechar detalhes"
+                    aria-label="Fechar"
                 >
                     ×
                 </button>
@@ -746,7 +763,7 @@
 
                 <article class="detalhe">
 
-                    <span>Situação do cadastro</span>
+                    <span>Situação</span>
 
                     <strong id="situacaoMotor">
                         Sem dados
@@ -757,7 +774,7 @@
 
                 <article class="detalhe">
 
-                    <span>Data da última atualização</span>
+                    <span>Última atualização</span>
 
                     <strong id="ultimaMovimentacao">
                         Sem dados
@@ -768,10 +785,32 @@
 
                 <article class="detalhe">
 
-                    <span>Última OM</span>
+                    <span>OM</span>
 
                     <strong id="ordemManutencao">
                         Sem dados
+                    </strong>
+
+                </article>
+
+
+                <article class="detalhe">
+
+                    <span>Passagens históricas</span>
+
+                    <strong id="quantidadePassagens">
+                        0
+                    </strong>
+
+                </article>
+
+
+                <article class="detalhe">
+
+                    <span>Alertas históricos</span>
+
+                    <strong id="quantidadeAlertas">
+                        0
                     </strong>
 
                 </article>
@@ -782,11 +821,20 @@
             <div class="acoes-modal">
 
                 <button
+                    id="botaoVerHistoricoModal"
+                    class="botao-secundario"
+                    type="button"
+                >
+                    Ver histórico
+                </button>
+
+
+                <button
                     id="botaoMovimentarModal"
                     class="botao-principal"
                     type="button"
                 >
-                    Movimentar motor deste RTG
+                    Movimentar motor
                 </button>
 
             </div>
@@ -796,7 +844,7 @@
     </div>
 
 
-    <script src="./script.js?v=4"></script>
+    <script src="./script.js?v=5"></script>
 
 </body>
 
