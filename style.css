@@ -363,3 +363,397 @@ input {
         width: 100%;
     }
 }
+
+/* ==================================================
+   TELAS E NAVEGAÇÃO
+================================================== */
+
+.tela {
+    display: none;
+}
+
+.tela.ativa {
+    display: block;
+}
+
+.titulo-tela {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.titulo-tela h2 {
+    margin: 0 0 6px;
+    color: var(--azul-escuro);
+    font-size: 23px;
+}
+
+.titulo-tela p {
+    margin: 0;
+    color: var(--cinza);
+    line-height: 1.5;
+}
+
+
+/* ==================================================
+   FORMULÁRIO DE MOVIMENTAÇÃO
+================================================== */
+
+.formulario-painel {
+    max-width: 930px;
+    margin: 0 auto;
+}
+
+.grade-formulario {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.campo-largo {
+    grid-column: span 1;
+}
+
+.campo-total {
+    grid-column: 1 / -1;
+}
+
+.campo label {
+    color: var(--texto);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+    width: 100%;
+    padding: 12px 13px;
+    color: var(--texto);
+    background-color: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 9px;
+    outline: none;
+    font-size: 15px;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(36, 103, 154, 0.14);
+}
+
+.campo input[readonly] {
+    color: #536474;
+    background-color: #eef2f5;
+    cursor: not-allowed;
+}
+
+.campo textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.acoes-formulario {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.botao-principal,
+.botao-secundario,
+.botao-perigo {
+    padding: 11px 17px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    transition:
+        transform 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.botao-principal {
+    color: var(--branco);
+    background-color: var(--azul);
+    border: 1px solid var(--azul);
+}
+
+.botao-principal:hover {
+    background-color: var(--azul-escuro);
+    border-color: var(--azul-escuro);
+    transform: translateY(-1px);
+}
+
+.botao-secundario {
+    color: var(--azul-escuro);
+    background-color: var(--branco);
+    border: 1px solid var(--borda);
+}
+
+.botao-secundario:hover {
+    background-color: var(--azul-claro);
+    border-color: var(--azul);
+}
+
+.botao-perigo {
+    color: var(--branco);
+    background-color: var(--vermelho);
+    border: 1px solid var(--vermelho);
+}
+
+.botao-perigo:hover {
+    background-color: #a82f2f;
+    border-color: #a82f2f;
+}
+
+.mensagem-formulario {
+    display: none;
+    margin-top: 20px;
+    padding: 13px 15px;
+    border-radius: 9px;
+    line-height: 1.5;
+}
+
+.mensagem-formulario.sucesso {
+    display: block;
+    color: #0c6341;
+    background-color: #e4f6ed;
+    border: 1px solid #9ed5bb;
+}
+
+.mensagem-formulario.erro {
+    display: block;
+    color: #8d2929;
+    background-color: #fdecec;
+    border: 1px solid #edb7b7;
+}
+
+
+/* ==================================================
+   HISTÓRICO E TABELA
+================================================== */
+
+.filtros-historico {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.filtros-historico input,
+.filtros-historico select {
+    width: 100%;
+    padding: 11px 13px;
+    color: var(--texto);
+    background-color: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+}
+
+.filtros-historico input:focus,
+.filtros-historico select:focus {
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(36, 103, 154, 0.14);
+}
+
+.tabela-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--borda);
+    border-radius: 11px;
+}
+
+.tabela {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+}
+
+.tabela th,
+.tabela td {
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--borda);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.tabela th {
+    color: var(--azul-escuro);
+    background-color: #eef4f8;
+    font-size: 13px;
+}
+
+.tabela td {
+    color: #46596a;
+    background-color: var(--branco);
+    font-size: 14px;
+}
+
+.tabela tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabela tbody tr:hover td {
+    background-color: #f7fafc;
+}
+
+.etiqueta {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.etiqueta-revisar {
+    color: #805500;
+    background-color: #fff2ca;
+}
+
+.etiqueta-confirmado {
+    color: #0c6843;
+    background-color: #dff4e9;
+}
+
+
+/* ==================================================
+   BACKUP
+================================================== */
+
+.backup-grade {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.backup-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+    background-color: #f9fbfc;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+}
+
+.backup-card h3 {
+    margin: 0 0 9px;
+    color: var(--azul-escuro);
+}
+
+.backup-card p {
+    flex-grow: 1;
+    margin: 0 0 18px;
+    color: var(--cinza);
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+.backup-card input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    color: var(--cinza);
+    background-color: var(--branco);
+    border: 1px dashed var(--borda);
+    border-radius: 8px;
+}
+
+.backup-perigo {
+    background-color: #fffafa;
+    border-color: #efcaca;
+}
+
+
+/* ==================================================
+   MODAL E CARTÕES COM MOTOR
+================================================== */
+
+.acoes-modal {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.motor-cartao {
+    display: block;
+    margin-top: 8px;
+    color: var(--azul-escuro);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.status-revisar::before {
+    background-color: var(--amarelo);
+}
+
+.status-confirmado::before {
+    background-color: var(--verde);
+}
+
+.status-sem-motor::before {
+    background-color: #8996a2;
+}
+
+
+/* ==================================================
+   ADAPTAÇÃO PARA TELAS MENORES
+================================================== */
+
+@media (max-width: 860px) {
+    .backup-grade {
+        grid-template-columns: 1fr;
+    }
+
+    .grade-formulario {
+        grid-template-columns: 1fr;
+    }
+
+    .campo-total {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 620px) {
+    .titulo-tela {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .filtros-historico {
+        grid-template-columns: 1fr;
+    }
+
+    .acoes-formulario {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .acoes-formulario button {
+        width: 100%;
+    }
+
+    .acoes-modal {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .acoes-modal button {
+        width: 100%;
+    }
+}
