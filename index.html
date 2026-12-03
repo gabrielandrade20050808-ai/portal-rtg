@@ -11,7 +11,7 @@
 
     <title>Portal de Confiabilidade RTG</title>
 
-    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./style.css?v=3">
 </head>
 
 <body>
@@ -31,160 +31,44 @@
     <nav class="menu">
         <div class="container menu-conteudo">
 
-            <button class="botao-menu ativo" type="button">
+            <button
+                id="botaoPainel"
+                class="botao-menu ativo"
+                type="button"
+            >
                 Painel geral
             </button>
 
-            <button class="botao-menu" type="button">
-                Histórico de análises
+            <button
+                id="botaoHistorico"
+                class="botao-menu"
+                type="button"
+            >
+                Histórico de movimentações
             </button>
 
-            <button class="botao-menu" type="button">
+            <button
+                id="botaoEquipamentos"
+                class="botao-menu"
+                type="button"
+            >
                 Equipamentos
             </button>
 
-            <button class="botao-menu" type="button">
-                Rastreabilidade de motores
+            <button
+                id="botaoMovimentar"
+                class="botao-menu"
+                type="button"
+            >
+                Movimentar motor
             </button>
 
-            <button class="botao-menu" type="button">
-                Importar laudos ALS
+            <button
+                id="botaoBackup"
+                class="botao-menu"
+                type="button"
+            >
+                Backup
             </button>
 
         </div>
-    </nav>
-
-    <main class="container conteudo-principal">
-
-        <section class="cards">
-
-            <article class="card card-azul">
-                <span>RTGs monitorados</span>
-                <strong id="totalRtg">0</strong>
-            </article>
-
-            <article class="card card-verde">
-                <span>Resultados normais</span>
-                <strong id="totalNormal">0</strong>
-            </article>
-
-            <article class="card card-amarelo">
-                <span>Resultados anormais</span>
-                <strong id="totalAnormal">0</strong>
-            </article>
-
-            <article class="card card-vermelho">
-                <span>Resultados críticos</span>
-                <strong id="totalCritico">0</strong>
-            </article>
-
-        </section>
-
-        <section class="painel">
-
-            <div class="painel-topo">
-
-                <div>
-                    <h2>Equipamentos RTG</h2>
-
-                    <p>
-                        Selecione um equipamento para visualizar os detalhes.
-                    </p>
-                </div>
-
-                <input
-                    id="campoPesquisa"
-                    type="search"
-                    placeholder="Pesquisar RTG, fabricante ou TAG"
-                    aria-label="Pesquisar equipamentos"
-                >
-
-            </div>
-
-            <div
-                id="listaEquipamentos"
-                class="grade-equipamentos"
-            >
-                <p class="mensagem-carregamento">
-                    Carregando equipamentos...
-                </p>
-            </div>
-
-        </section>
-
-    </main>
-
-    <div
-        id="fundoModal"
-        class="fundo-modal"
-        aria-hidden="true"
-    >
-
-        <section
-            class="modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="tituloModal"
-        >
-
-            <div class="modal-topo">
-
-                <div>
-                    <h2 id="tituloModal">
-                        Equipamento
-                    </h2>
-
-                    <p id="subtituloModal">
-                        Informações do equipamento
-                    </p>
-                </div>
-
-                <button
-                    id="botaoFecharModal"
-                    class="botao-fechar"
-                    type="button"
-                    aria-label="Fechar detalhes"
-                >
-                    ×
-                </button>
-
-            </div>
-
-            <div class="detalhes">
-
-                <article class="detalhe">
-                    <span>Motor atual</span>
-                    <strong id="motorAtual">A revisar</strong>
-                </article>
-
-                <article class="detalhe">
-                    <span>Última análise</span>
-                    <strong id="ultimaAnalise">Sem dados</strong>
-                </article>
-
-                <article class="detalhe">
-                    <span>Último frasco</span>
-                    <strong id="ultimoFrasco">Sem dados</strong>
-                </article>
-
-                <article class="detalhe">
-                    <span>Ordem de manutenção</span>
-                    <strong id="ordemManutencao">Sem dados</strong>
-                </article>
-
-            </div>
-
-            <div class="aviso">
-                Os dados dos motores e dos laudos ALS serão adicionados
-                após a revisão das informações de rastreabilidade.
-            </div>
-
-        </section>
-
-    </div>
-
-    <script src="./script.js"></script>
-
-</body>
-
-</html>
