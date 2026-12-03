@@ -1,1 +1,803 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
 
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Portal de Confiabilidade RTG</title>
+
+    <link rel="stylesheet" href="./style.css?v=4">
+</head>
+
+<body>
+
+    <header class="cabecalho">
+
+        <div class="container">
+
+            <h1>Portal de Confiabilidade RTG</h1>
+
+            <p>
+                Rastreabilidade de motores e análises de óleo ALS
+            </p>
+
+        </div>
+
+    </header>
+
+
+    <nav class="menu">
+
+        <div class="container menu-conteudo">
+
+            <button
+                id="botaoPainel"
+                class="botao-menu ativo"
+                type="button"
+            >
+                Painel geral
+            </button>
+
+            <button
+                id="botaoHistorico"
+                class="botao-menu"
+                type="button"
+            >
+                Histórico de movimentações
+            </button>
+
+            <button
+                id="botaoEquipamentos"
+                class="botao-menu"
+                type="button"
+            >
+                Equipamentos
+            </button>
+
+            <button
+                id="botaoMovimentar"
+                class="botao-menu"
+                type="button"
+            >
+                Movimentar motor
+            </button>
+
+            <button
+                id="botaoBackup"
+                class="botao-menu"
+                type="button"
+            >
+                Backup
+            </button>
+
+        </div>
+
+    </nav>
+
+
+    <main class="container conteudo-principal">
+
+
+        <!-- =========================================
+             PAINEL GERAL
+        ========================================== -->
+
+        <section
+            id="telaPainel"
+            class="tela ativa"
+        >
+
+            <section class="cards">
+
+                <article class="card card-azul">
+
+                    <span>RTGs monitorados</span>
+
+                    <strong id="totalRtg">
+                        0
+                    </strong>
+
+                </article>
+
+
+                <article class="card card-verde">
+
+                    <span>Motores cadastrados</span>
+
+                    <strong id="totalMotores">
+                        0
+                    </strong>
+
+                </article>
+
+
+                <article class="card card-amarelo">
+
+                    <span>Dados a revisar</span>
+
+                    <strong id="totalRevisar">
+                        0
+                    </strong>
+
+                </article>
+
+
+                <article class="card card-vermelho">
+
+                    <span>Total de movimentações</span>
+
+                    <strong id="totalMovimentacoes">
+                        0
+                    </strong>
+
+                </article>
+
+            </section>
+
+
+            <section class="painel">
+
+                <div class="painel-topo">
+
+                    <div>
+
+                        <h2>Equipamentos RTG</h2>
+
+                        <p>
+                            Selecione um equipamento para visualizar os detalhes.
+                        </p>
+
+                    </div>
+
+
+                    <input
+                        id="campoPesquisa"
+                        type="search"
+                        placeholder="Pesquisar RTG, fabricante, TAG ou motor"
+                        aria-label="Pesquisar equipamentos"
+                    >
+
+                </div>
+
+
+                <div
+                    id="listaEquipamentos"
+                    class="grade-equipamentos"
+                >
+
+                    <p class="mensagem-carregamento">
+                        Carregando equipamentos...
+                    </p>
+
+                </div>
+
+            </section>
+
+        </section>
+
+
+        <!-- =========================================
+             HISTÓRICO DE MOVIMENTAÇÕES
+        ========================================== -->
+
+        <section
+            id="telaHistorico"
+            class="tela"
+        >
+
+            <section class="painel">
+
+                <div class="titulo-tela">
+
+                    <div>
+
+                        <h2>Histórico de movimentações</h2>
+
+                        <p>
+                            Registro de instalações, remoções e trocas de motores.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="filtros-historico">
+
+                    <input
+                        id="pesquisaHistorico"
+                        type="search"
+                        placeholder="Pesquisar RTG, motor ou OM"
+                    >
+
+
+                    <select id="filtroSituacao">
+
+                        <option value="">
+                            Todas as situações
+                        </option>
+
+                        <option value="A revisar">
+                            A revisar
+                        </option>
+
+                        <option value="Confirmado">
+                            Confirmado
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="tabela-container">
+
+                    <table class="tabela">
+
+                        <thead>
+
+                            <tr>
+                                <th>Data</th>
+                                <th>Equipamento</th>
+                                <th>Motor retirado</th>
+                                <th>Motor instalado</th>
+                                <th>OM</th>
+                                <th>Situação</th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="corpoHistorico">
+
+                            <tr>
+
+                                <td colspan="6">
+                                    Nenhuma movimentação registrada.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </section>
+
+
+        <!-- =========================================
+             EQUIPAMENTOS
+        ========================================== -->
+
+        <section
+            id="telaEquipamentos"
+            class="tela"
+        >
+
+            <section class="painel">
+
+                <div class="titulo-tela">
+
+                    <div>
+
+                        <h2>Cadastro de equipamentos</h2>
+
+                        <p>
+                            Relação dos RTGs e respectivos motores atuais.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="listaCadastroEquipamentos"
+                    class="grade-equipamentos"
+                ></div>
+
+            </section>
+
+        </section>
+
+
+        <!-- =========================================
+             MOVIMENTAR MOTOR
+        ========================================== -->
+
+        <section
+            id="telaMovimentar"
+            class="tela"
+        >
+
+            <section class="painel formulario-painel">
+
+                <div class="titulo-tela">
+
+                    <div>
+
+                        <h2>Movimentar motor</h2>
+
+                        <p>
+                            Registre instalação, remoção, troca ou transferência.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <form id="formularioMovimentacao">
+
+                    <div class="grade-formulario">
+
+
+                        <div class="campo campo-largo">
+
+                            <label for="tipoMovimentacao">
+                                Tipo de movimentação
+                            </label>
+
+                            <select
+                                id="tipoMovimentacao"
+                                required
+                            >
+
+                                <option value="Troca">
+                                    Troca de motor
+                                </option>
+
+                                <option value="Instalação">
+                                    Instalação
+                                </option>
+
+                                <option value="Remoção">
+                                    Remoção
+                                </option>
+
+                                <option value="Transferência">
+                                    Transferência
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="campo campo-largo">
+
+                            <label for="equipamentoMovimentacao">
+                                Equipamento
+                            </label>
+
+                            <select
+                                id="equipamentoMovimentacao"
+                                required
+                            >
+
+                                <option value="">
+                                    Selecione o RTG
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="motorAtualFormulario">
+                                Motor atualmente registrado
+                            </label>
+
+                            <input
+                                id="motorAtualFormulario"
+                                type="text"
+                                value="Nenhum motor cadastrado"
+                                readonly
+                            >
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="motorInstalado">
+                                Motor instalado
+                            </label>
+
+                            <input
+                                id="motorInstalado"
+                                type="text"
+                                placeholder="Exemplo: 00522QSK19"
+                            >
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="dataMovimentacao">
+                                Data da movimentação
+                            </label>
+
+                            <input
+                                id="dataMovimentacao"
+                                type="date"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="ordemManutencaoFormulario">
+                                Número da OM
+                            </label>
+
+                            <input
+                                id="ordemManutencaoFormulario"
+                                type="text"
+                                placeholder="Exemplo: 12345678"
+                            >
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="horimetroMovimentacao">
+                                Horímetro
+                            </label>
+
+                            <input
+                                id="horimetroMovimentacao"
+                                type="number"
+                                min="0"
+                                step="1"
+                                placeholder="Exemplo: 18450"
+                            >
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="situacaoMovimentacao">
+                                Situação da informação
+                            </label>
+
+                            <select
+                                id="situacaoMovimentacao"
+                                required
+                            >
+
+                                <option value="A revisar">
+                                    A revisar
+                                </option>
+
+                                <option value="Confirmado">
+                                    Confirmado
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="campo campo-total">
+
+                            <label for="motivoMovimentacao">
+                                Motivo ou observação
+                            </label>
+
+                            <textarea
+                                id="motivoMovimentacao"
+                                rows="4"
+                                placeholder="Descreva o motivo da movimentação"
+                            ></textarea>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        id="mensagemFormulario"
+                        class="mensagem-formulario"
+                        aria-live="polite"
+                    ></div>
+
+
+                    <div class="acoes-formulario">
+
+                        <button
+                            id="botaoLimparFormulario"
+                            class="botao-secundario"
+                            type="button"
+                        >
+                            Limpar
+                        </button>
+
+
+                        <button
+                            class="botao-principal"
+                            type="submit"
+                        >
+                            Registrar movimentação
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </section>
+
+
+        <!-- =========================================
+             BACKUP E CARGA INICIAL
+        ========================================== -->
+
+        <section
+            id="telaBackup"
+            class="tela"
+        >
+
+            <section class="painel">
+
+                <div class="titulo-tela">
+
+                    <div>
+
+                        <h2>Dados e backup</h2>
+
+                        <p>
+                            Faça a carga inicial e mantenha cópias de segurança.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="backup-grade">
+
+
+                    <!-- CARGA INICIAL -->
+
+                    <article class="backup-card">
+
+                        <h3>Carga inicial da planilha</h3>
+
+                        <p>
+                            Carrega os motores atuais usando a planilha
+                            Diesel engine control.xlsx como base.
+                            Todos os registros serão marcados como
+                            A revisar.
+                        </p>
+
+                        <button
+                            id="botaoCargaInicial"
+                            class="botao-principal"
+                            type="button"
+                        >
+                            Carregar motores da planilha
+                        </button>
+
+                    </article>
+
+
+                    <!-- EXPORTAR BACKUP -->
+
+                    <article class="backup-card">
+
+                        <h3>Exportar backup</h3>
+
+                        <p>
+                            Baixe os motores e as movimentações em um
+                            arquivo JSON.
+                        </p>
+
+                        <button
+                            id="botaoExportarBackup"
+                            class="botao-principal"
+                            type="button"
+                        >
+                            Exportar backup
+                        </button>
+
+                    </article>
+
+
+                    <!-- IMPORTAR BACKUP -->
+
+                    <article class="backup-card">
+
+                        <h3>Importar backup</h3>
+
+                        <p>
+                            Restaure um arquivo de backup criado
+                            anteriormente pelo Portal RTG.
+                        </p>
+
+                        <input
+                            id="arquivoBackup"
+                            type="file"
+                            accept=".json,application/json"
+                        >
+
+                    </article>
+
+
+                    <!-- APAGAR DADOS -->
+
+                    <article class="backup-card backup-perigo">
+
+                        <h3>Apagar dados locais</h3>
+
+                        <p>
+                            Remove os motores e as movimentações salvos
+                            neste navegador.
+                        </p>
+
+                        <button
+                            id="botaoApagarDados"
+                            class="botao-perigo"
+                            type="button"
+                        >
+                            Apagar dados
+                        </button>
+
+                    </article>
+
+                </div>
+
+
+                <div
+                    id="mensagemCargaInicial"
+                    class="mensagem-formulario"
+                    aria-live="polite"
+                ></div>
+
+
+                <div class="aviso">
+
+                    Os registros ficam salvos somente neste navegador.
+                    Exporte um backup antes de limpar o navegador,
+                    trocar de computador ou fazer alterações importantes.
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================================
+         JANELA DE DETALHES DO EQUIPAMENTO
+    ========================================== -->
+
+    <div
+        id="fundoModal"
+        class="fundo-modal"
+        aria-hidden="true"
+    >
+
+        <section
+            class="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tituloModal"
+        >
+
+            <div class="modal-topo">
+
+                <div>
+
+                    <h2 id="tituloModal">
+                        Equipamento
+                    </h2>
+
+                    <p id="subtituloModal">
+                        Informações do equipamento
+                    </p>
+
+                </div>
+
+
+                <button
+                    id="botaoFecharModal"
+                    class="botao-fechar"
+                    type="button"
+                    aria-label="Fechar detalhes"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <div class="detalhes">
+
+                <article class="detalhe">
+
+                    <span>Motor atual</span>
+
+                    <strong id="motorAtual">
+                        Não cadastrado
+                    </strong>
+
+                </article>
+
+
+                <article class="detalhe">
+
+                    <span>Situação do cadastro</span>
+
+                    <strong id="situacaoMotor">
+                        Sem dados
+                    </strong>
+
+                </article>
+
+
+                <article class="detalhe">
+
+                    <span>Data da última atualização</span>
+
+                    <strong id="ultimaMovimentacao">
+                        Sem dados
+                    </strong>
+
+                </article>
+
+
+                <article class="detalhe">
+
+                    <span>Última OM</span>
+
+                    <strong id="ordemManutencao">
+                        Sem dados
+                    </strong>
+
+                </article>
+
+            </div>
+
+
+            <div class="acoes-modal">
+
+                <button
+                    id="botaoMovimentarModal"
+                    class="botao-principal"
+                    type="button"
+                >
+                    Movimentar motor deste RTG
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <script src="./script.js?v=4"></script>
+
+</body>
+
+</html>
