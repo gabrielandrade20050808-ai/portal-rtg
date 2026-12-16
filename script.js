@@ -1,5 +1,11 @@
 /* ==================================================
-   EQUIPAMENTOS RTG
+   PORTAL DE CONFIABILIDADE RTG
+   VERSÃO 6 - REVISÃO DE MOTORES
+================================================== */
+
+
+/* ==================================================
+   EQUIPAMENTOS
 ================================================== */
 
 const equipamentos = [
@@ -51,7 +57,7 @@ const equipamentos = [
 
 
 /* ==================================================
-   MOTORES ATUAIS DA CARGA INICIAL
+   CARGA INICIAL
 ================================================== */
 
 const motoresIniciais = [
@@ -107,31 +113,24 @@ const motoresIniciais = [
 
 
 /* ==================================================
-   CHAVES DO ARMAZENAMENTO
+   ARMAZENAMENTO LOCAL
 ================================================== */
 
 const CHAVE_MOTORES = "portalRtg_motores";
 const CHAVE_HISTORICO = "portalRtg_historico";
 const CHAVE_MOVIMENTACOES = "portalRtg_movimentacoes";
+const CHAVE_REVISOES = "portalRtg_revisoes";
 
-
-/* ==================================================
-   LEITURA E GRAVAÇÃO
-================================================== */
 
 function lerDados(chave) {
     try {
-        const conteudo = localStorage.getItem(chave);
-
-        if (!conteudo) {
-            return [];
-        }
-
-        const dados = JSON.parse(conteudo);
+        const dados = JSON.parse(
+            localStorage.getItem(chave) || "[]"
+        );
 
         return Array.isArray(dados) ? dados : [];
     } catch (erro) {
-        console.error("Erro ao consultar os dados:", erro);
+        console.error("Erro ao ler dados:", erro);
         return [];
     }
 }
@@ -148,13 +147,10 @@ function salvarDados(chave, dados) {
 let motores = lerDados(CHAVE_MOTORES);
 let historico = lerDados(CHAVE_HISTORICO);
 let movimentacoes = lerDados(CHAVE_MOVIMENTACOES);
+let revisoes = lerDados(CHAVE_REVISOES);
 
 let equipamentoAberto = "";
 
-
-/* ==================================================
-   ATALHO PARA ELEMENTOS
-================================================== */
 
 function elemento(id) {
     return document.getElementById(id);
@@ -162,7 +158,7 @@ function elemento(id) {
 
 
 /* ==================================================
-   MAPA DAS TELAS E BOTÕES
+   NAVEGAÇÃO
 ================================================== */
 
 const telas = {
@@ -183,34 +179,27 @@ const botoesMenu = {
 };
 
 
-/* ==================================================
-   NAVEGAÇÃO
-================================================== */
-
-function abrirTela(nomeTela) {
-    Object.keys(telas).forEach(function (nome) {
-        telas[nome].classList.remove("ativa");
-        botoesMenu[nome].classList.remove("ativo");
+function abrirTela(nome) {
+    Object.keys(telas).forEach(function (chave) {
+        telas[chave].classList.remove("ativa");
+        botoesMenu[chave].classList.remove("ativo");
     });
 
-    telas[nomeTela].classList.add("ativa");
-    botoesMenu[nomeTela].classList.add("ativo");
+    telas[nome].classList.add("ativa");
+    botoesMenu[nome].classList.add("ativo");
 
-    if (nomeTela === "historico") {
+    if (nome === "historico") {
         mostrarHistorico();
     }
 
-    if (nomeTela === "equipamentos") {
+    if (nome === "equipamentos") {
         mostrarEquipamentos(
             equipamentos,
             elemento("listaCadastroEquipamentos")
         );
     }
 
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
+    window.scrollTo(0, 0);
 }
 
 
@@ -228,15 +217,15 @@ Object.keys(botoesMenu).forEach(function (nome) {
    FUNÇÕES AUXILIARES
 ================================================== */
 
-function obterMotorAtual(nomeEquipamento) {
+function obterMotorAtual(equipamento) {
     return motores.find(function (motor) {
-        return motor.equipamento === nomeEquipamento;
+        return motor.equipamento === equipamento;
     });
 }
 
 
 function formatarData(data) {
-    if (!data || data === "-" || data === "0") {
+    if (!data || data === "0" || data === "-") {
         return "-";
     }
 
@@ -244,10 +233,8 @@ function formatarData(data) {
 
     if (partes.length === 3) {
         return (
-            partes[2] +
-            "/" +
-            partes[1] +
-            "/" +
+            partes[2] + "/" +
+            partes[1] + "/" +
             partes[0]
         );
     }
@@ -256,24 +243,24 @@ function formatarData(data) {
 }
 
 
-function contarPassagens(nomeEquipamento) {
-    const importadas = historico.filter(
-        function (registro) {
-            return (
-                registro.equipamento === nomeEquipamento
-            );
-        }
-    ).length;
+function contarPassagens(equipamento) {
+    const antigas = historico.filter(function (registro) {
+        return registro.equipamento === equipamento;
+    }).length;
 
-    const novas = movimentacoes.filter(
-        function (registro) {
-            return (
-                registro.equipamento === nomeEquipamento
-            );
-        }
-    ).length;
+    const novas = movimentacoes.filter(function (registro) {
+        return registro.equipamento === equipamento;
+    }).length;
 
-    return importadas + novas;
+    return antigas + novas;
+}
+
+
+function mostrarMensagem(id, texto, tipo) {
+    const campo = elemento(id);
+
+    campo.textContent = texto;
+    campo.className = "mensagem-formulario " + tipo;
 }
 
 
@@ -282,547 +269,554 @@ function contarPassagens(nomeEquipamento) {
 ================================================== */
 
 function criarCartaoEquipamento(equipamento) {
-    const motor =
-        obterMotorAtual(equipamento.nome);
+    const motor = obterMotorAtual(equipamento.nome);
 
-    const cartao =
-        document.createElement("article");
-
+    const cartao = document.createElement("article");
     cartao.className = "equipamento";
     cartao.tabIndex = 0;
 
-
-    const titulo =
-        document.createElement("h3");
-
+    const titulo = document.createElement("h3");
     titulo.textContent = equipamento.nome;
 
-
-    const fabricante =
-        document.createElement("p");
-
+    const fabricante = document.createElement("p");
     fabricante.textContent =
-        "Fabricante: " +
-        equipamento.fabricante;
+        "Fabricante: " + equipamento.fabricante;
 
+    const tag = document.createElement("p");
+    tag.textContent = "TAG: " + equipamento.tag;
 
-    const tag =
-        document.createElement("p");
-
-    tag.textContent =
-        "TAG: " +
-        equipamento.tag;
-
-
-    const motorTexto =
-        document.createElement("strong");
-
+    const motorTexto = document.createElement("strong");
     motorTexto.className = "motor-cartao";
 
     motorTexto.textContent = motor
         ? "Motor atual: " + motor.numero
         : "Motor atual: Não cadastrado";
 
-
-    const status =
-        document.createElement("span");
-
+    const status = document.createElement("span");
     status.className = "status";
 
     if (!motor) {
-        status.classList.add(
-            "status-sem-motor"
-        );
-
-        status.textContent =
-            "Sem motor cadastrado";
-    } else if (
-        motor.situacao === "Confirmado"
-    ) {
-        status.classList.add(
-            "status-confirmado"
-        );
-
-        status.textContent =
-            "Confirmado";
+        status.classList.add("status-sem-motor");
+        status.textContent = "Sem motor cadastrado";
+    } else if (motor.situacao === "Confirmado") {
+        status.classList.add("status-confirmado");
+        status.textContent = "Confirmado";
     } else {
-        status.classList.add(
-            "status-revisar"
-        );
-
-        status.textContent =
-            "A revisar";
+        status.classList.add("status-revisar");
+        status.textContent = "A revisar";
     }
 
-
-    const quantidade =
-        document.createElement("p");
-
-    quantidade.textContent =
+    const passagens = document.createElement("p");
+    passagens.textContent =
         contarPassagens(equipamento.nome) +
         " registro(s) histórico(s)";
-
 
     cartao.appendChild(titulo);
     cartao.appendChild(fabricante);
     cartao.appendChild(tag);
     cartao.appendChild(motorTexto);
     cartao.appendChild(status);
-    cartao.appendChild(quantidade);
+    cartao.appendChild(passagens);
 
+    cartao.addEventListener("click", function () {
+        abrirDetalhes(equipamento);
+    });
 
-    cartao.addEventListener(
-        "click",
-        function () {
+    cartao.addEventListener("keydown", function (evento) {
+        if (evento.key === "Enter" || evento.key === " ") {
+            evento.preventDefault();
             abrirDetalhes(equipamento);
         }
-    );
-
-
-    cartao.addEventListener(
-        "keydown",
-        function (evento) {
-            if (
-                evento.key === "Enter" ||
-                evento.key === " "
-            ) {
-                evento.preventDefault();
-                abrirDetalhes(equipamento);
-            }
-        }
-    );
-
+    });
 
     return cartao;
 }
 
 
-function mostrarEquipamentos(
-    lista,
-    destino
-) {
-    const alvo =
-        destino ||
-        elemento("listaEquipamentos");
+function mostrarEquipamentos(lista, destino) {
+    const alvo = destino || elemento("listaEquipamentos");
 
     alvo.innerHTML = "";
 
-
     if (lista.length === 0) {
-        const mensagem =
-            document.createElement("p");
-
-        mensagem.textContent =
-            "Nenhum equipamento encontrado.";
-
-        alvo.appendChild(mensagem);
+        alvo.textContent = "Nenhum equipamento encontrado.";
         return;
     }
 
-
     lista.forEach(function (equipamento) {
-        alvo.appendChild(
-            criarCartaoEquipamento(
-                equipamento
-            )
-        );
+        alvo.appendChild(criarCartaoEquipamento(equipamento));
     });
 }
 
 
-/* ==================================================
-   PESQUISA DE EQUIPAMENTOS
-================================================== */
-
 elemento("campoPesquisa").addEventListener(
     "input",
     function (evento) {
-        const termo =
-            evento.target.value
-                .trim()
-                .toLowerCase();
+        const termo = evento.target.value.toLowerCase();
 
-        const resultado =
-            equipamentos.filter(
-                function (equipamento) {
-                    const motor =
-                        obterMotorAtual(
-                            equipamento.nome
-                        );
+        const filtrados = equipamentos.filter(
+            function (equipamento) {
+                const motor = obterMotorAtual(equipamento.nome);
 
-                    const texto = [
-                        equipamento.nome,
-                        equipamento.fabricante,
-                        equipamento.tag,
-                        motor
-                            ? motor.numero
-                            : ""
-                    ]
-                        .join(" ")
-                        .toLowerCase();
+                const texto = [
+                    equipamento.nome,
+                    equipamento.fabricante,
+                    equipamento.tag,
+                    motor ? motor.numero : ""
+                ].join(" ").toLowerCase();
 
-                    return texto.includes(termo);
-                }
-            );
+                return texto.includes(termo);
+            }
+        );
 
-        mostrarEquipamentos(resultado);
+        mostrarEquipamentos(filtrados);
     }
 );
 
 
 /* ==================================================
-   MODAL DE DETALHES
+   JANELA DE DETALHES
 ================================================== */
 
 function abrirDetalhes(equipamento) {
     equipamentoAberto = equipamento.nome;
 
-    const motor =
-        obterMotorAtual(equipamento.nome);
+    const motor = obterMotorAtual(equipamento.nome);
 
-    const registros =
-        historico.filter(
-            function (registro) {
-                return (
-                    registro.equipamento ===
-                    equipamento.nome
-                );
-            }
-        );
-
-    const movimentos =
-        movimentacoes.filter(
-            function (registro) {
-                return (
-                    registro.equipamento ===
-                    equipamento.nome
-                );
-            }
-        );
-
-
-    elemento("tituloModal").textContent =
-        equipamento.nome;
+    elemento("tituloModal").textContent = equipamento.nome;
 
     elemento("subtituloModal").textContent =
-        equipamento.fabricante +
-        " | TAG " +
-        equipamento.tag;
-
+        equipamento.fabricante + " | TAG " + equipamento.tag;
 
     elemento("motorAtual").textContent =
-        motor
-            ? motor.numero
-            : "Não cadastrado";
-
+        motor ? motor.numero : "Não cadastrado";
 
     elemento("situacaoMotor").textContent =
-        motor
-            ? motor.situacao
-            : "Sem dados";
+        motor ? motor.situacao : "Sem dados";
 
+    elemento("ultimaMovimentacao").textContent =
+        motor ? formatarData(motor.data) : "Sem dados";
 
-    elemento(
-        "ultimaMovimentacao"
-    ).textContent =
-        motor
-            ? formatarData(motor.data)
-            : "Sem dados";
+    elemento("ordemManutencao").textContent =
+        motor && motor.om ? motor.om : "Sem dados";
 
+    elemento("quantidadePassagens").textContent =
+        contarPassagens(equipamento.nome);
 
-    elemento(
-        "ordemManutencao"
-    ).textContent =
-        motor && motor.om
-            ? motor.om
-            : "Sem dados";
+    elemento("quantidadeAlertas").textContent =
+        historico.filter(function (registro) {
+            return (
+                registro.equipamento === equipamento.nome &&
+                registro.situacao === "Alerta"
+            );
+        }).length;
 
+    elemento("formularioCorrecao").hidden = true;
 
-    elemento(
-        "quantidadePassagens"
-    ).textContent =
-        registros.length +
-        movimentos.length;
+    elemento("mensagemRevisao").className =
+        "mensagem-formulario";
 
+    elemento("mensagemRevisao").textContent = "";
 
-    elemento(
-        "quantidadeAlertas"
-    ).textContent =
-        registros.filter(
-            function (registro) {
-                return (
-                    registro.situacao ===
-                    "Alerta"
-                );
-            }
-        ).length;
+    elemento("botaoConfirmarMotor").disabled =
+        !motor || motor.situacao === "Confirmado";
 
+    elemento("botaoCorrigirMotor").disabled = !motor;
 
-    elemento("fundoModal")
-        .classList.add("aberto");
+    elemento("fundoModal").classList.add("aberto");
 
-    elemento("fundoModal")
-        .setAttribute(
-            "aria-hidden",
-            "false"
-        );
+    elemento("fundoModal").setAttribute(
+        "aria-hidden",
+        "false"
+    );
 }
 
 
 function fecharDetalhes() {
-    elemento("fundoModal")
-        .classList.remove("aberto");
+    elemento("fundoModal").classList.remove("aberto");
 
-    elemento("fundoModal")
-        .setAttribute(
-            "aria-hidden",
-            "true"
-        );
+    elemento("fundoModal").setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+    elemento("formularioCorrecao").hidden = true;
 }
 
 
-elemento("botaoFecharModal")
-    .addEventListener(
-        "click",
-        fecharDetalhes
-    );
+elemento("botaoFecharModal").addEventListener(
+    "click",
+    fecharDetalhes
+);
 
 
-elemento("fundoModal")
-    .addEventListener(
-        "click",
-        function (evento) {
-            if (
-                evento.target ===
-                elemento("fundoModal")
-            ) {
-                fecharDetalhes();
+elemento("fundoModal").addEventListener(
+    "click",
+    function (evento) {
+        if (evento.target === elemento("fundoModal")) {
+            fecharDetalhes();
+        }
+    }
+);
+
+
+document.addEventListener("keydown", function (evento) {
+    if (evento.key === "Escape") {
+        fecharDetalhes();
+    }
+);
+
+
+elemento("botaoVerHistoricoModal").addEventListener(
+    "click",
+    function () {
+        fecharDetalhes();
+
+        elemento("pesquisaHistorico").value =
+            equipamentoAberto;
+
+        abrirTela("historico");
+    }
+);
+
+
+elemento("botaoMovimentarModal").addEventListener(
+    "click",
+    function () {
+        fecharDetalhes();
+
+        abrirTela("movimentar");
+
+        elemento("equipamentoMovimentacao").value =
+            equipamentoAberto;
+
+        atualizarMotorFormulario();
+    }
+);
+
+
+/* ==================================================
+   CONFIRMAR MOTOR ATUAL
+================================================== */
+
+elemento("botaoConfirmarMotor").addEventListener(
+    "click",
+    function () {
+        const motor = obterMotorAtual(equipamentoAberto);
+
+        if (!motor) {
+            return;
+        }
+
+        if (motor.situacao === "Confirmado") {
+            return;
+        }
+
+        const confirmar = window.confirm(
+            "Você conferiu que o motor " +
+            motor.numero +
+            " está atualmente instalado no " +
+            equipamentoAberto +
+            "?"
+        );
+
+        if (!confirmar) {
+            return;
+        }
+
+        const dataConfirmacao = new Date().toISOString();
+
+        revisoes.push({
+            id: Date.now(),
+            tipo: "Confirmação",
+            equipamento: equipamentoAberto,
+            motorAnterior: motor.numero,
+            motorNovo: motor.numero,
+            situacaoAnterior: motor.situacao,
+            situacaoNova: "Confirmado",
+            data: dataConfirmacao,
+            motivo: "Motor atual conferido"
+        });
+
+        motor.situacao = "Confirmado";
+        motor.confirmadoEm = dataConfirmacao;
+
+        salvarDados(CHAVE_MOTORES, motores);
+        salvarDados(CHAVE_REVISOES, revisoes);
+
+        atualizarTudo();
+
+        const equipamento = equipamentos.find(
+            function (item) {
+                return item.nome === equipamentoAberto;
             }
+        );
+
+        abrirDetalhes(equipamento);
+
+        mostrarMensagem(
+            "mensagemRevisao",
+            "Motor confirmado com sucesso!",
+            "sucesso"
+        );
+    }
+);
+
+
+/* ==================================================
+   ABRIR FORMULÁRIO DE CORREÇÃO
+================================================== */
+
+elemento("botaoCorrigirMotor").addEventListener(
+    "click",
+    function () {
+        const motor = obterMotorAtual(equipamentoAberto);
+
+        if (!motor) {
+            return;
         }
-    );
+
+        elemento("correcaoNumeroMotor").value =
+            motor.numero;
+
+        elemento("correcaoDataInstalacao").value =
+            motor.data || "";
+
+        elemento("correcaoOM").value =
+            motor.om || "";
+
+        elemento("correcaoSituacao").value =
+            motor.situacao === "Confirmado"
+                ? "Confirmado"
+                : "A revisar";
+
+        elemento("correcaoMotivo").value = "";
+
+        elemento("formularioCorrecao").hidden = false;
+
+        elemento("correcaoNumeroMotor").focus();
+    }
+);
 
 
-elemento("botaoVerHistoricoModal")
-    .addEventListener(
-        "click",
-        function () {
-            fecharDetalhes();
+elemento("botaoCancelarCorrecao").addEventListener(
+    "click",
+    function () {
+        elemento("formularioCorrecao").hidden = true;
+    }
+);
 
-            elemento(
-                "pesquisaHistorico"
-            ).value = equipamentoAberto;
 
-            abrirTela("historico");
+/* ==================================================
+   SALVAR CORREÇÃO CADASTRAL
+================================================== */
+
+elemento("formularioCorrecao").addEventListener(
+    "submit",
+    function (evento) {
+        evento.preventDefault();
+
+        const motor = obterMotorAtual(equipamentoAberto);
+
+        if (!motor) {
+            return;
         }
-    );
 
+        const numeroNovo = elemento("correcaoNumeroMotor")
+            .value.trim().toUpperCase();
 
-elemento("botaoMovimentarModal")
-    .addEventListener(
-        "click",
-        function () {
-            fecharDetalhes();
-            abrirTela("movimentar");
+        const dataNova = elemento("correcaoDataInstalacao").value;
 
-            elemento(
-                "equipamentoMovimentacao"
-            ).value = equipamentoAberto;
+        const omNova = elemento("correcaoOM").value.trim();
 
-            atualizarMotorFormulario();
+        const situacaoNova = elemento("correcaoSituacao").value;
+
+        const motivo = elemento("correcaoMotivo").value.trim();
+
+        if (!numeroNovo || !motivo) {
+            mostrarMensagem(
+                "mensagemRevisao",
+                "Informe o número do motor e o motivo da correção.",
+                "erro"
+            );
+
+            return;
         }
-    );
+
+        const duplicado = motores.some(function (outro) {
+            return (
+                outro !== motor &&
+                outro.numero.toUpperCase() === numeroNovo
+            );
+        });
+
+        if (duplicado) {
+            mostrarMensagem(
+                "mensagemRevisao",
+                "Este motor já está cadastrado em outro RTG.",
+                "erro"
+            );
+
+            return;
+        }
+
+        const anterior = {
+            numero: motor.numero,
+            data: motor.data,
+            om: motor.om,
+            situacao: motor.situacao
+        };
+
+        const mudou =
+            anterior.numero !== numeroNovo ||
+            anterior.data !== dataNova ||
+            anterior.om !== omNova ||
+            anterior.situacao !== situacaoNova;
+
+        if (!mudou) {
+            mostrarMensagem(
+                "mensagemRevisao",
+                "Nenhuma informação foi alterada.",
+                "erro"
+            );
+
+            return;
+        }
+
+        const confirmar = window.confirm(
+            "Salvar a correção cadastral do " +
+            equipamentoAberto +
+            "? Esta operação não será registrada como troca física."
+        );
+
+        if (!confirmar) {
+            return;
+        }
+
+        motor.numero = numeroNovo;
+        motor.data = dataNova;
+        motor.om = omNova;
+        motor.situacao = situacaoNova;
+
+        if (situacaoNova === "Confirmado") {
+            motor.confirmadoEm = new Date().toISOString();
+        } else {
+            delete motor.confirmadoEm;
+        }
+
+        revisoes.push({
+            id: Date.now(),
+            tipo: "Correção cadastral",
+            equipamento: equipamentoAberto,
+            anterior: anterior,
+            novo: {
+                numero: numeroNovo,
+                data: dataNova,
+                om: omNova,
+                situacao: situacaoNova
+            },
+            motivo: motivo,
+            data: new Date().toISOString()
+        });
+
+        salvarDados(CHAVE_MOTORES, motores);
+        salvarDados(CHAVE_REVISOES, revisoes);
+
+        atualizarTudo();
+
+        const equipamento = equipamentos.find(
+            function (item) {
+                return item.nome === equipamentoAberto;
+            }
+        );
+
+        abrirDetalhes(equipamento);
+
+        mostrarMensagem(
+            "mensagemRevisao",
+            "Cadastro corrigido com sucesso. Nenhuma movimentação foi criada.",
+            "sucesso"
+        );
+    }
+);
 
 
 /* ==================================================
    HISTÓRICO UNIFICADO
 ================================================== */
 
-function criarRegistrosDoPortal() {
-    const resultado = [];
-
-    movimentacoes.forEach(
-        function (movimentacao) {
-
-            if (
-                movimentacao.motorRetirado
-            ) {
-                resultado.push({
-                    equipamento:
-                        movimentacao.equipamento,
-
-                    motor:
-                        movimentacao.motorRetirado,
-
-                    entrada: "",
-
-                    saida:
-                        movimentacao.data,
-
-                    om:
-                        movimentacao.om,
-
-                    horas:
-                        movimentacao.horimetro,
-
-                    origem: "Portal",
-
-                    situacao:
-                        movimentacao.situacao,
-
-                    observacao:
-                        movimentacao.observacao
-                });
-            }
-
-
-            if (
-                movimentacao.motorInstalado
-            ) {
-                resultado.push({
-                    equipamento:
-                        movimentacao.equipamento,
-
-                    motor:
-                        movimentacao.motorInstalado,
-
-                    entrada:
-                        movimentacao.data,
-
-                    saida: "",
-
-                    om:
-                        movimentacao.om,
-
-                    horas:
-                        movimentacao.horimetro,
-
-                    origem: "Portal",
-
-                    situacao:
-                        movimentacao.situacao,
-
-                    observacao:
-                        movimentacao.observacao
-                });
-            }
-        }
-    );
-
-    return resultado;
-}
-
-
 function obterHistoricoUnificado() {
-    return historico.concat(
-        criarRegistrosDoPortal()
-    );
-}
+    const registros = [...historico];
 
+    movimentacoes.forEach(function (movimentacao) {
+        if (movimentacao.motorRetirado) {
+            registros.push({
+                equipamento: movimentacao.equipamento,
+                motor: movimentacao.motorRetirado,
+                entrada: "",
+                saida: movimentacao.data,
+                om: movimentacao.om,
+                horas: movimentacao.horimetro,
+                origem: "Portal",
+                situacao: movimentacao.situacao,
+                observacao: movimentacao.observacao
+            });
+        }
 
-/* ==================================================
-   TABELA DO HISTÓRICO
-================================================== */
+        if (movimentacao.motorInstalado) {
+            registros.push({
+                equipamento: movimentacao.equipamento,
+                motor: movimentacao.motorInstalado,
+                entrada: movimentacao.data,
+                saida: "",
+                om: movimentacao.om,
+                horas: movimentacao.horimetro,
+                origem: "Portal",
+                situacao: movimentacao.situacao,
+                observacao: movimentacao.observacao
+            });
+        }
+    });
 
-function criarEtiqueta(situacao) {
-    const etiqueta =
-        document.createElement("span");
-
-    etiqueta.className = "etiqueta";
-    etiqueta.textContent = situacao;
-
-
-    if (situacao === "Confirmado") {
-        etiqueta.classList.add(
-            "etiqueta-confirmado"
-        );
-    } else if (
-        situacao === "Alerta"
-    ) {
-        etiqueta.classList.add(
-            "etiqueta-alerta"
-        );
-    } else {
-        etiqueta.classList.add(
-            "etiqueta-revisar"
-        );
-    }
-
-
-    return etiqueta;
+    return registros;
 }
 
 
 function mostrarHistorico() {
-    const termo =
-        elemento("pesquisaHistorico")
-            .value
-            .trim()
-            .toLowerCase();
+    const termo = elemento("pesquisaHistorico")
+        .value.toLowerCase();
 
+    const origem = elemento("filtroOrigem").value;
 
-    const origem =
-        elemento("filtroOrigem").value;
+    const situacao = elemento("filtroSituacao").value;
 
+    const registros = obterHistoricoUnificado().filter(
+        function (registro) {
+            const texto = [
+                registro.equipamento,
+                registro.motor,
+                registro.om,
+                registro.observacao
+            ].join(" ").toLowerCase();
 
-    const situacao =
-        elemento("filtroSituacao").value;
-
-
-    const registros =
-        obterHistoricoUnificado()
-            .filter(
-                function (registro) {
-                    const texto = [
-                        registro.equipamento,
-                        registro.motor,
-                        registro.om,
-                        registro.observacao
-                    ]
-                        .join(" ")
-                        .toLowerCase();
-
-
-                    const correspondeTexto =
-                        texto.includes(termo);
-
-
-                    const correspondeOrigem =
-                        origem === "" ||
-                        registro.origem === origem;
-
-
-                    const correspondeSituacao =
-                        situacao === "" ||
-                        registro.situacao ===
-                            situacao;
-
-
-                    return (
-                        correspondeTexto &&
-                        correspondeOrigem &&
-                        correspondeSituacao
-                    );
-                }
+            return (
+                texto.includes(termo) &&
+                (!origem || registro.origem === origem) &&
+                (!situacao || registro.situacao === situacao)
             );
+        }
+    );
 
-
-    const corpo =
-        elemento("corpoHistorico");
+    const corpo = elemento("corpoHistorico");
 
     corpo.innerHTML = "";
 
-
     if (registros.length === 0) {
-        const linha =
-            document.createElement("tr");
-
-        const celula =
-            document.createElement("td");
+        const linha = document.createElement("tr");
+        const celula = document.createElement("td");
 
         celula.colSpan = 8;
-
-        celula.textContent =
-            "Nenhum registro encontrado.";
+        celula.textContent = "Nenhum registro encontrado.";
 
         linha.appendChild(celula);
         corpo.appendChild(linha);
@@ -830,64 +824,45 @@ function mostrarHistorico() {
         return;
     }
 
+    registros.forEach(function (registro) {
+        const linha = document.createElement("tr");
 
-    registros.forEach(
-        function (registro) {
-            const linha =
-                document.createElement("tr");
+        const valores = [
+            registro.equipamento,
+            registro.motor,
+            formatarData(registro.entrada),
+            formatarData(registro.saida),
+            registro.om || "-",
+            registro.horas || "-",
+            registro.origem
+        ];
 
+        valores.forEach(function (valor) {
+            const celula = document.createElement("td");
 
-            const valores = [
-                registro.equipamento,
-                registro.motor,
-                formatarData(
-                    registro.entrada
-                ),
-                formatarData(
-                    registro.saida
-                ),
-                registro.om || "-",
-                registro.horas || "-",
-                registro.origem
-            ];
+            celula.textContent = valor;
 
+            linha.appendChild(celula);
+        });
 
-            valores.forEach(
-                function (valor) {
-                    const celula =
-                        document.createElement(
-                            "td"
-                        );
+        const celulaSituacao = document.createElement("td");
+        const etiqueta = document.createElement("span");
 
-                    celula.textContent =
-                        valor;
+        etiqueta.className = "etiqueta";
+        etiqueta.textContent = registro.situacao;
 
-                    linha.appendChild(
-                        celula
-                    );
-                }
-            );
-
-
-            const celulaSituacao =
-                document.createElement("td");
-
-
-            celulaSituacao.appendChild(
-                criarEtiqueta(
-                    registro.situacao
-                )
-            );
-
-
-            linha.appendChild(
-                celulaSituacao
-            );
-
-
-            corpo.appendChild(linha);
+        if (registro.situacao === "Confirmado") {
+            etiqueta.classList.add("etiqueta-confirmado");
+        } else if (registro.situacao === "Alerta") {
+            etiqueta.classList.add("etiqueta-alerta");
+        } else {
+            etiqueta.classList.add("etiqueta-revisar");
         }
-    );
+
+        celulaSituacao.appendChild(etiqueta);
+        linha.appendChild(celulaSituacao);
+        corpo.appendChild(linha);
+    });
 }
 
 
@@ -896,10 +871,7 @@ function mostrarHistorico() {
     "filtroOrigem",
     "filtroSituacao"
 ].forEach(function (id) {
-    elemento(id).addEventListener(
-        "input",
-        mostrarHistorico
-    );
+    elemento(id).addEventListener("input", mostrarHistorico);
 });
 
 
@@ -908,162 +880,78 @@ function mostrarHistorico() {
 ================================================== */
 
 function preencherListaRtg() {
-    const campo =
-        elemento(
-            "equipamentoMovimentacao"
-        );
+    const campo = elemento("equipamentoMovimentacao");
 
-    campo.innerHTML =
-        '<option value="">Selecione</option>';
+    campo.innerHTML = '<option value="">Selecione</option>';
 
+    equipamentos.forEach(function (equipamento) {
+        const opcao = document.createElement("option");
 
-    equipamentos.forEach(
-        function (equipamento) {
-            const opcao =
-                document.createElement(
-                    "option"
-                );
+        opcao.value = equipamento.nome;
+        opcao.textContent =
+            equipamento.nome + " | TAG " + equipamento.tag;
 
-            opcao.value =
-                equipamento.nome;
-
-
-            opcao.textContent =
-                equipamento.nome +
-                " | TAG " +
-                equipamento.tag;
-
-
-            campo.appendChild(opcao);
-        }
-    );
+        campo.appendChild(opcao);
+    });
 }
 
 
 function atualizarMotorFormulario() {
-    const nomeEquipamento =
-        elemento(
-            "equipamentoMovimentacao"
-        ).value;
+    const equipamento = elemento("equipamentoMovimentacao").value;
 
+    const motor = obterMotorAtual(equipamento);
 
-    const motor =
-        obterMotorAtual(nomeEquipamento);
-
-
-    elemento(
-        "motorAtualFormulario"
-    ).value =
-        motor
-            ? motor.numero
-            : "Nenhum motor cadastrado";
+    elemento("motorAtualFormulario").value =
+        motor ? motor.numero : "Nenhum motor cadastrado";
 }
 
 
-elemento(
-    "equipamentoMovimentacao"
-).addEventListener(
+elemento("equipamentoMovimentacao").addEventListener(
     "change",
     atualizarMotorFormulario
 );
 
 
-function mostrarMensagem(
-    id,
-    texto,
-    tipo
-) {
-    const campo = elemento(id);
-
-    campo.textContent = texto;
-
-    campo.className =
-        "mensagem-formulario " +
-        tipo;
-}
-
-
-elemento(
-    "botaoLimparFormulario"
-).addEventListener(
+elemento("botaoLimparFormulario").addEventListener(
     "click",
     function () {
-        elemento(
-            "formularioMovimentacao"
-        ).reset();
+        elemento("formularioMovimentacao").reset();
 
-        elemento(
-            "dataMovimentacao"
-        ).value =
-            new Date()
-                .toISOString()
-                .slice(0, 10);
+        elemento("dataMovimentacao").value =
+            new Date().toISOString().slice(0, 10);
 
         atualizarMotorFormulario();
     }
 );
 
 
-elemento(
-    "formularioMovimentacao"
-).addEventListener(
+elemento("formularioMovimentacao").addEventListener(
     "submit",
     function (evento) {
         evento.preventDefault();
 
-
         const equipamento =
-            elemento(
-                "equipamentoMovimentacao"
-            ).value;
+            elemento("equipamentoMovimentacao").value;
 
+        const tipo = elemento("tipoMovimentacao").value;
 
-        const tipo =
-            elemento(
-                "tipoMovimentacao"
-            ).value;
+        const motorAnterior = obterMotorAtual(equipamento);
 
+        const motorNovo = elemento("motorInstalado")
+            .value.trim().toUpperCase();
 
-        const motorAnterior =
-            obterMotorAtual(equipamento);
+        const data = elemento("dataMovimentacao").value;
 
+        const om = elemento("ordemManutencaoFormulario")
+            .value.trim();
 
-        const motorNovo =
-            elemento("motorInstalado")
-                .value
-                .trim()
-                .toUpperCase();
+        const horimetro = elemento("horimetroMovimentacao")
+            .value.trim();
 
+        const situacao = elemento("situacaoMovimentacao").value;
 
-        const data =
-            elemento(
-                "dataMovimentacao"
-            ).value;
-
-
-        const om =
-            elemento(
-                "ordemManutencaoFormulario"
-            ).value.trim();
-
-
-        const horimetro =
-            elemento(
-                "horimetroMovimentacao"
-            ).value.trim();
-
-
-        const situacao =
-            elemento(
-                "situacaoMovimentacao"
-            ).value;
-
-
-        const observacao =
-            elemento(
-                "motivoMovimentacao"
-            ).value.trim();
-
+        const observacao = elemento("motivoMovimentacao")
+            .value.trim();
 
         if (!equipamento) {
             mostrarMensagem(
@@ -1071,928 +959,423 @@ elemento(
                 "Selecione o equipamento.",
                 "erro"
             );
-
             return;
         }
 
-
-        if (
-            tipo !== "Remoção" &&
-            motorNovo === ""
-        ) {
+        if (tipo !== "Remoção" && !motorNovo) {
             mostrarMensagem(
                 "mensagemFormulario",
                 "Informe o motor instalado.",
                 "erro"
             );
-
             return;
         }
 
+        if (tipo === "Remoção" && !motorAnterior) {
+            mostrarMensagem(
+                "mensagemFormulario",
+                "Não existe motor cadastrado para remover.",
+                "erro"
+            );
+            return;
+        }
+
+        if (
+            motorAnterior &&
+            tipo !== "Remoção" &&
+            motorAnterior.numero === motorNovo
+        ) {
+            mostrarMensagem(
+                "mensagemFormulario",
+                "Este motor já está instalado no equipamento.",
+                "erro"
+            );
+            return;
+        }
 
         if (
             motorNovo &&
-            motores.some(
-                function (motor) {
-                    return (
-                        motor.numero ===
-                            motorNovo &&
-                        motor.equipamento !==
-                            equipamento
-                    );
-                }
-            )
+            motores.some(function (motor) {
+                return (
+                    motor.numero === motorNovo &&
+                    motor.equipamento !== equipamento
+                );
+            })
         ) {
             mostrarMensagem(
                 "mensagemFormulario",
                 "Este motor já está ativo em outro RTG.",
                 "erro"
             );
-
             return;
         }
 
-
-        const movimentacao = {
+        movimentacoes.unshift({
             id: Date.now(),
+            equipamento: equipamento,
+            tipo: tipo,
+            data: data,
+            motorRetirado: motorAnterior
+                ? motorAnterior.numero
+                : "",
+            motorInstalado: tipo === "Remoção"
+                ? ""
+                : motorNovo,
+            om: om,
+            horimetro: horimetro,
+            situacao: situacao,
+            observacao: observacao
+        });
 
-            equipamento:
-                equipamento,
-
-            tipo:
-                tipo,
-
-            data:
-                data,
-
-            motorRetirado:
-                motorAnterior
-                    ? motorAnterior.numero
-                    : "",
-
-            motorInstalado:
-                tipo === "Remoção"
-                    ? ""
-                    : motorNovo,
-
-            om:
-                om,
-
-            horimetro:
-                horimetro,
-
-            situacao:
-                situacao,
-
-            observacao:
-                observacao
-        };
-
-
-        movimentacoes.unshift(
-            movimentacao
-        );
-
-
-        motores =
-            motores.filter(
-                function (motor) {
-                    return (
-                        motor.equipamento !==
-                        equipamento
-                    );
-                }
-            );
-
+        motores = motores.filter(function (motor) {
+            return motor.equipamento !== equipamento;
+        });
 
         if (tipo !== "Remoção") {
             motores.push({
-                equipamento:
-                    equipamento,
-
-                numero:
-                    motorNovo,
-
-                data:
-                    data,
-
-                om:
-                    om,
-
-                situacao:
-                    situacao,
-
-                origem:
-                    "Portal"
+                equipamento: equipamento,
+                numero: motorNovo,
+                data: data,
+                om: om,
+                situacao: situacao,
+                origem: "Portal"
             });
         }
 
+        salvarDados(CHAVE_MOTORES, motores);
+        salvarDados(CHAVE_MOVIMENTACOES, movimentacoes);
 
-        salvarDados(
-            CHAVE_MOTORES,
-            motores
-        );
-
-
-        salvarDados(
-            CHAVE_MOVIMENTACOES,
-            movimentacoes
-        );
-
+        atualizarTudo();
+        atualizarMotorFormulario();
 
         mostrarMensagem(
             "mensagemFormulario",
             "Movimentação registrada com sucesso.",
             "sucesso"
         );
-
-
-        elemento(
-            "motorInstalado"
-        ).value = "";
-
-
-        elemento(
-            "ordemManutencaoFormulario"
-        ).value = "";
-
-
-        elemento(
-            "horimetroMovimentacao"
-        ).value = "";
-
-
-        elemento(
-            "motivoMovimentacao"
-        ).value = "";
-
-
-        atualizarMotorFormulario();
-        atualizarTudo();
     }
 );
 
 
 /* ==================================================
-   INTERPRETAÇÃO DO CSV
+   IMPORTAÇÃO CSV ENGINE LOG
 ================================================== */
 
-function detectarSeparador(linha) {
-    const quantidadePontoVirgula =
-        (linha.match(/;/g) || []).length;
-
-    const quantidadeVirgula =
-        (linha.match(/,/g) || []).length;
-
-
-    return quantidadePontoVirgula >=
-        quantidadeVirgula
-        ? ";"
-        : ",";
-}
-
-
-function interpretarLinhaCSV(
-    linha,
-    separador
-) {
-    const resultado = [];
-
-    let campo = "";
-    let dentroDeAspas = false;
-
-
-    for (
-        let indice = 0;
-        indice < linha.length;
-        indice++
-    ) {
-        const caractere =
-            linha[indice];
-
-
-        if (caractere === '"') {
-            if (
-                dentroDeAspas &&
-                linha[indice + 1] === '"'
-            ) {
-                campo += '"';
-                indice++;
-            } else {
-                dentroDeAspas =
-                    !dentroDeAspas;
-            }
-        } else if (
-            caractere === separador &&
-            !dentroDeAspas
-        ) {
-            resultado.push(
-                campo.trim()
-            );
-
-            campo = "";
-        } else {
-            campo += caractere;
-        }
-    }
-
-
-    resultado.push(
-        campo.trim()
-    );
-
-
-    return resultado;
-}
-
-
 function interpretarCSV(texto) {
-    const linhas =
-        texto
-            .replace(/^\uFEFF/, "")
-            .split(/\r?\n/)
-            .filter(
-                function (linha) {
-                    return (
-                        linha.trim() !== ""
-                    );
-                }
-            );
+    const linhas = texto
+        .replace(/^\uFEFF/, "")
+        .split(/\r?\n/)
+        .filter(function (linha) {
+            return linha.trim() !== "";
+        });
 
-
-    if (linhas.length === 0) {
+    if (!linhas.length) {
         return [];
     }
 
-
     const separador =
-        detectarSeparador(
-            linhas[0]
-        );
+        (linhas[0].match(/;/g) || []).length >=
+        (linhas[0].match(/,/g) || []).length
+            ? ";"
+            : ",";
 
+    return linhas.map(function (linha) {
+        const campos = [];
+        let campo = "";
+        let aspas = false;
 
-    return linhas.map(
-        function (linha) {
-            return interpretarLinhaCSV(
-                linha,
-                separador
-            );
+        for (let i = 0; i < linha.length; i++) {
+            const caractere = linha[i];
+
+            if (caractere === '"') {
+                if (aspas && linha[i + 1] === '"') {
+                    campo += '"';
+                    i++;
+                } else {
+                    aspas = !aspas;
+                }
+            } else if (caractere === separador && !aspas) {
+                campos.push(campo.trim());
+                campo = "";
+            } else {
+                campo += caractere;
+            }
         }
-    );
+
+        campos.push(campo.trim());
+
+        return campos;
+    });
 }
 
-
-/* ==================================================
-   NORMALIZAÇÃO DOS CABEÇALHOS E DATAS
-================================================== */
 
 function normalizarCabecalho(texto) {
     return String(texto || "")
         .normalize("NFD")
-        .replace(
-            /[\u0300-\u036f]/g,
-            ""
-        )
+        .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
-        .replace(
-            /[^a-z0-9]/g,
-            ""
-        );
+        .replace(/[^a-z0-9]/g, "");
 }
 
 
 function normalizarData(valor) {
-    if (
-        !valor ||
-        valor === "-" ||
-        valor === "0"
-    ) {
+    const texto = String(valor || "").trim();
+
+    if (!texto || texto === "0" || texto === "-") {
         return "";
     }
 
-
-    const texto =
-        String(valor).trim();
-
-
-    if (
-        /^\d{4}-\d{2}-\d{2}/
-            .test(texto)
-    ) {
+    if (/^\d{4}-\d{2}-\d{2}/.test(texto)) {
         return texto.slice(0, 10);
     }
 
+    const partes = texto.split(/[\/.\-]/);
 
-    const partes =
-        texto.split(/[\/.\-]/);
-
-
-    if (partes.length === 3) {
-        if (
-            partes[0].length === 4
-        ) {
-            return (
-                partes[0] +
-                "-" +
-                partes[1].padStart(
-                    2,
-                    "0"
-                ) +
-                "-" +
-                partes[2].padStart(
-                    2,
-                    "0"
-                )
-            );
-        }
-
-
-        return (
-            partes[2] +
-            "-" +
-            partes[1].padStart(
-                2,
-                "0"
-            ) +
-            "-" +
-            partes[0].padStart(
-                2,
-                "0"
-            )
-        );
+    if (partes.length !== 3) {
+        return texto;
     }
 
+    if (partes[0].length === 4) {
+        return [
+            partes[0],
+            partes[1].padStart(2, "0"),
+            partes[2].padStart(2, "0")
+        ].join("-");
+    }
 
-    return texto;
+    return [
+        partes[2],
+        partes[1].padStart(2, "0"),
+        partes[0].padStart(2, "0")
+    ].join("-");
 }
 
 
-/* ==================================================
-   IMPORTAÇÃO DA ABA ENGINE LOG
-================================================== */
-
-elemento(
-    "arquivoEngineLog"
-).addEventListener(
+elemento("arquivoEngineLog").addEventListener(
     "change",
     function (evento) {
-        const arquivo =
-            evento.target.files[0];
-
+        const arquivo = evento.target.files[0];
 
         if (!arquivo) {
             return;
         }
 
+        const leitor = new FileReader();
 
-        const leitor =
-            new FileReader();
+        leitor.onload = function () {
+            try {
+                const linhas = interpretarCSV(leitor.result);
 
+                if (linhas.length < 2) {
+                    throw new Error("Arquivo sem registros.");
+                }
 
-        leitor.onload =
-            function () {
-                try {
-                    const linhas =
-                        interpretarCSV(
-                            leitor.result
+                const cabecalhos = linhas[0].map(normalizarCabecalho);
+
+                function coluna(nomes) {
+                    for (const nome of nomes) {
+                        const indice = cabecalhos.indexOf(
+                            normalizarCabecalho(nome)
                         );
 
-
-                    if (
-                        linhas.length < 2
-                    ) {
-                        throw new Error(
-                            "O arquivo não possui registros."
-                        );
-                    }
-
-
-                    const cabecalhos =
-                        linhas[0].map(
-                            normalizarCabecalho
-                        );
-
-
-                    function indiceColuna(
-                        nomes
-                    ) {
-                        for (
-                            const nome
-                            of nomes
-                        ) {
-                            const indice =
-                                cabecalhos.indexOf(
-                                    normalizarCabecalho(
-                                        nome
-                                    )
-                                );
-
-
-                            if (
-                                indice >= 0
-                            ) {
-                                return indice;
-                            }
+                        if (indice >= 0) {
+                            return indice;
                         }
-
-
-                        return -1;
                     }
 
-
-                    const colunas = {
-                        tipo: indiceColuna([
-                            "Type",
-                            "Tipo"
-                        ]),
-
-                        equipamento:
-                            indiceColuna([
-                                "Equipment",
-                                "Equipamento"
-                            ]),
-
-                        motor:
-                            indiceColuna([
-                                "Serial number",
-                                "Serial Number",
-                                "Numero de serie",
-                                "Número de série"
-                            ]),
-
-                        omEntrada:
-                            indiceColuna([
-                                "Entry MO",
-                                "Entry OM",
-                                "OM entrada"
-                            ]),
-
-                        dataEntrada:
-                            indiceColuna([
-                                "Entry date",
-                                "Data entrada"
-                            ]),
-
-                        horasEntrada:
-                            indiceColuna([
-                                "Entry hours",
-                                "Horas entrada"
-                            ]),
-
-                        dataSaida:
-                            indiceColuna([
-                                "Out date",
-                                "Exit date",
-                                "Data saida",
-                                "Data saída"
-                            ]),
-
-                        horasSaida:
-                            indiceColuna([
-                                "Out hours",
-                                "Exit hours",
-                                "Horas saida",
-                                "Horas saída"
-                            ]),
-
-                        horasUsadas:
-                            indiceColuna([
-                                "Used Hours",
-                                "Horas utilizadas"
-                            ]),
-
-                        observacao:
-                            indiceColuna([
-                                "OBS",
-                                "Observation",
-                                "Observacao",
-                                "Observação"
-                            ])
-                    };
-
-
-                    if (
-                        colunas.equipamento < 0 ||
-                        colunas.motor < 0
-                    ) {
-                        throw new Error(
-                            "Não encontrei as colunas Equipment e Serial number."
-                        );
-                    }
-
-
-                    const chavesExistentes =
-                        new Set();
-
-
-                    historico.forEach(
-                        function (registro) {
-                            const chave = [
-                                registro.equipamento,
-                                registro.motor,
-                                registro.entrada,
-                                registro.saida,
-                                registro.om
-                            ].join("|");
-
-
-                            chavesExistentes.add(
-                                chave
-                            );
-                        }
-                    );
-
-
-                    let importados = 0;
-                    let duplicados = 0;
-                    let ignorados = 0;
-                    let alertas = 0;
-
-
-                    linhas
-                        .slice(1)
-                        .forEach(
-                            function (linha) {
-
-                                if (
-                                    colunas.tipo >= 0
-                                ) {
-                                    const tipo =
-                                        String(
-                                            linha[
-                                                colunas.tipo
-                                            ] || ""
-                                        )
-                                            .trim()
-                                            .toUpperCase();
-
-
-                                    if (
-                                        tipo !== "TR"
-                                    ) {
-                                        return;
-                                    }
-                                }
-
-
-                                const equipamentoOriginal =
-                                    String(
-                                        linha[
-                                            colunas.equipamento
-                                        ] || ""
-                                    )
-                                        .trim()
-                                        .toUpperCase();
-
-
-                                if (
-                                    !/^TR-\d{2}$/
-                                        .test(
-                                            equipamentoOriginal
-                                        )
-                                ) {
-                                    ignorados++;
-                                    return;
-                                }
-
-
-                                const equipamento =
-                                    equipamentoOriginal
-                                        .replace(
-                                            "TR-",
-                                            "RTG-"
-                                        );
-
-
-                                const motor =
-                                    String(
-                                        linha[
-                                            colunas.motor
-                                        ] || ""
-                                    )
-                                        .trim()
-                                        .toUpperCase();
-
-
-                                if (
-                                    !motor ||
-                                    motor === "0" ||
-                                    motor === "-" ||
-                                    motor ===
-                                        "SEM MOTOR"
-                                ) {
-                                    ignorados++;
-                                    return;
-                                }
-
-
-                                const entrada =
-                                    normalizarData(
-                                        linha[
-                                            colunas.dataEntrada
-                                        ] || ""
-                                    );
-
-
-                                const saida =
-                                    normalizarData(
-                                        linha[
-                                            colunas.dataSaida
-                                        ] || ""
-                                    );
-
-
-                                const om =
-                                    colunas.omEntrada >= 0
-                                        ? String(
-                                            linha[
-                                                colunas.omEntrada
-                                            ] || ""
-                                        ).trim()
-                                        : "";
-
-
-                                const horasEntrada =
-                                    colunas.horasEntrada >= 0
-                                        ? String(
-                                            linha[
-                                                colunas.horasEntrada
-                                            ] || ""
-                                        ).trim()
-                                        : "";
-
-
-                                const horasSaida =
-                                    colunas.horasSaida >= 0
-                                        ? String(
-                                            linha[
-                                                colunas.horasSaida
-                                            ] || ""
-                                        ).trim()
-                                        : "";
-
-
-                                const horasUsadas =
-                                    colunas.horasUsadas >= 0
-                                        ? String(
-                                            linha[
-                                                colunas.horasUsadas
-                                            ] || ""
-                                        ).trim()
-                                        : "";
-
-
-                                const observacao =
-                                    colunas.observacao >= 0
-                                        ? String(
-                                            linha[
-                                                colunas.observacao
-                                            ] || ""
-                                        ).trim()
-                                        : "";
-
-
-                                let situacao =
-                                    "A revisar";
-
-
-                                const numerosHoras = [
-                                    horasEntrada,
-                                    horasSaida,
-                                    horasUsadas
-                                ]
-                                    .map(
-                                        function (valor) {
-                                            return Number(
-                                                String(
-                                                    valor ||
-                                                        ""
-                                                )
-                                                    .replace(
-                                                        /\./g,
-                                                        ""
-                                                    )
-                                                    .replace(
-                                                        ",",
-                                                        "."
-                                                    )
-                                            );
-                                        }
-                                    )
-                                    .filter(
-                                        function (valor) {
-                                            return Number.isFinite(
-                                                valor
-                                            );
-                                        }
-                                    );
-
-
-                                const possuiHoraNegativa =
-                                    numerosHoras.some(
-                                        function (valor) {
-                                            return valor < 0;
-                                        }
-                                    );
-
-
-                                const dataInconsistente =
-                                    entrada &&
-                                    saida &&
-                                    saida < entrada;
-
-
-                                if (
-                                    possuiHoraNegativa ||
-                                    dataInconsistente
-                                ) {
-                                    situacao =
-                                        "Alerta";
-
-                                    alertas++;
-                                }
-
-
-                                const chave = [
-                                    equipamento,
-                                    motor,
-                                    entrada,
-                                    saida,
-                                    om
-                                ].join("|");
-
-
-                                if (
-                                    chavesExistentes
-                                        .has(chave)
-                                ) {
-                                    duplicados++;
-                                    return;
-                                }
-
-
-                                chavesExistentes.add(
-                                    chave
-                                );
-
-
-                                historico.push({
-                                    equipamento:
-                                        equipamento,
-
-                                    motor:
-                                        motor,
-
-                                    entrada:
-                                        entrada,
-
-                                    saida:
-                                        saida,
-
-                                    om:
-                                        om === "0"
-                                            ? ""
-                                            : om,
-
-                                    horas:
-                                        horasUsadas ||
-                                        horasEntrada,
-
-                                    horasEntrada:
-                                        horasEntrada,
-
-                                    horasSaida:
-                                        horasSaida,
-
-                                    origem:
-                                        "Engine LOG",
-
-                                    situacao:
-                                        situacao,
-
-                                    observacao:
-                                        observacao
-                                });
-
-
-                                importados++;
-                            }
-                        );
-
-
-                    salvarDados(
-                        CHAVE_HISTORICO,
-                        historico
-                    );
-
-
-                    atualizarTudo();
-
-
-                    elemento(
-                        "resumoEngineLog"
-                    ).textContent =
-                        importados +
-                        " importados, " +
-                        duplicados +
-                        " duplicados ignorados, " +
-                        ignorados +
-                        " inválidos ou fora dos RTGs e " +
-                        alertas +
-                        " alertas.";
-
-
-                    mostrarMensagem(
-                        "mensagemDados",
-                        "Engine LOG importado com sucesso. Exporte um backup agora.",
-                        "sucesso"
-                    );
-                } catch (erro) {
-                    mostrarMensagem(
-                        "mensagemDados",
-                        "Não foi possível importar: " +
-                            erro.message +
-                            " Salve somente a aba Engine LOG como CSV UTF-8.",
-                        "erro"
+                    return -1;
+                }
+
+                const c = {
+                    tipo: coluna(["Type", "Tipo"]),
+                    equipamento: coluna(["Equipment", "Equipamento"]),
+                    motor: coluna(["Serial number", "Número de série"]),
+                    om: coluna(["Entry MO", "Entry OM"]),
+                    entrada: coluna(["Entry date", "Data entrada"]),
+                    horasEntrada: coluna(["Entry hours"]),
+                    saida: coluna(["Out date", "Data saída"]),
+                    horasSaida: coluna(["Out hours"]),
+                    horasUsadas: coluna(["Used Hours"]),
+                    observacao: coluna(["OBS", "Observation"])
+                };
+
+                if (c.equipamento < 0 || c.motor < 0) {
+                    throw new Error(
+                        "Colunas Equipment e Serial number não encontradas."
                     );
                 }
 
+                const existentes = new Set(
+                    historico.map(function (r) {
+                        return [
+                            r.equipamento,
+                            r.motor,
+                            r.entrada,
+                            r.saida,
+                            r.om
+                        ].join("|");
+                    })
+                );
 
-                evento.target.value = "";
-            };
+                let importados = 0;
+                let duplicados = 0;
+                let ignorados = 0;
+                let alertas = 0;
 
+                linhas.slice(1).forEach(function (linha) {
+                    function valor(indice) {
+                        return indice >= 0
+                            ? String(linha[indice] || "").trim()
+                            : "";
+                    }
 
-        leitor.readAsText(
-            arquivo,
-            "UTF-8"
-        );
+                    if (
+                        c.tipo >= 0 &&
+                        valor(c.tipo).toUpperCase() !== "TR"
+                    ) {
+                        return;
+                    }
+
+                    const original = valor(c.equipamento).toUpperCase();
+
+                    if (!/^TR-\d{2}$/.test(original)) {
+                        ignorados++;
+                        return;
+                    }
+
+                    const equipamento = original.replace("TR-", "RTG-");
+                    const motor = valor(c.motor).toUpperCase();
+
+                    if (!motor || motor === "0" || motor === "-") {
+                        ignorados++;
+                        return;
+                    }
+
+                    const entrada = normalizarData(valor(c.entrada));
+                    const saida = normalizarData(valor(c.saida));
+                    const om = valor(c.om) === "0" ? "" : valor(c.om);
+
+                    const horasEntrada = valor(c.horasEntrada);
+                    const horasSaida = valor(c.horasSaida);
+                    const horasUsadas = valor(c.horasUsadas);
+
+                    const chave = [
+                        equipamento,
+                        motor,
+                        entrada,
+                        saida,
+                        om
+                    ].join("|");
+
+                    if (existentes.has(chave)) {
+                        duplicados++;
+                        return;
+                    }
+
+                    let situacao = "A revisar";
+
+                    const horasNegativas = [
+                        horasEntrada,
+                        horasSaida,
+                        horasUsadas
+                    ].some(function (valor) {
+                        if (!valor) {
+                            return false;
+                        }
+
+                        const numero = Number(
+                            valor.replace(/\./g, "").replace(",", ".")
+                        );
+
+                        return Number.isFinite(numero) && numero < 0;
+                    });
+
+                    if (
+                        horasNegativas ||
+                        (entrada && saida && saida < entrada)
+                    ) {
+                        situacao = "Alerta";
+                        alertas++;
+                    }
+
+                    existentes.add(chave);
+
+                    historico.push({
+                        equipamento: equipamento,
+                        motor: motor,
+                        entrada: entrada,
+                        saida: saida,
+                        om: om,
+                        horas: horasUsadas || horasEntrada,
+                        horasEntrada: horasEntrada,
+                        horasSaida: horasSaida,
+                        origem: "Engine LOG",
+                        situacao: situacao,
+                        observacao: valor(c.observacao)
+                    });
+
+                    importados++;
+                });
+
+                salvarDados(CHAVE_HISTORICO, historico);
+
+                atualizarTudo();
+
+                elemento("resumoEngineLog").textContent =
+                    importados + " importados, " +
+                    duplicados + " duplicados, " +
+                    ignorados + " ignorados, " +
+                    alertas + " alertas.";
+
+                mostrarMensagem(
+                    "mensagemDados",
+                    "Engine LOG importado. Exporte um backup.",
+                    "sucesso"
+                );
+            } catch (erro) {
+                mostrarMensagem(
+                    "mensagemDados",
+                    "Erro na importação: " + erro.message,
+                    "erro"
+                );
+            }
+
+            evento.target.value = "";
+        };
+
+        leitor.readAsText(arquivo, "UTF-8");
     }
 );
 
 
 /* ==================================================
-   CARGA DOS MOTORES ATUAIS
+   CARGA INICIAL
 ================================================== */
 
-elemento(
-    "botaoCargaInicial"
-).addEventListener(
+elemento("botaoCargaInicial").addEventListener(
     "click",
     function () {
-        if (
-            motores.length > 0
-        ) {
-            const confirmar =
-                window.confirm(
-                    "Já existem motores atuais. Deseja substituir pela carga inicial da planilha?"
-                );
-
-
-            if (!confirmar) {
-                return;
-            }
-        }
-
-
-        motores =
-            motoresIniciais.map(
-                function (motor) {
-                    return {
-                        equipamento:
-                            motor.equipamento,
-
-                        numero:
-                            motor.numero,
-
-                        data:
-                            motor.data,
-
-                        om:
-                            motor.om,
-
-                        situacao:
-                            motor.situacao,
-
-                        origem:
-                            motor.origem
-                    };
-                }
+        if (motores.length > 0) {
+            mostrarMensagem(
+                "mensagemDados",
+                "Já existem motores cadastrados. A carga inicial foi bloqueada para preservar suas confirmações e movimentações.",
+                "erro"
             );
 
+            return;
+        }
 
-        salvarDados(
-            CHAVE_MOTORES,
-            motores
-        );
+        motores = motoresIniciais.map(function (motor) {
+            return { ...motor };
+        });
 
+        salvarDados(CHAVE_MOTORES, motores);
 
         atualizarTudo();
 
-
         mostrarMensagem(
             "mensagemDados",
-            motores.length +
-                " motores atuais foram carregados como A revisar. O RTG-02 permaneceu sem motor.",
+            "39 motores carregados como A revisar.",
             "sucesso"
         );
     }
@@ -2000,202 +1383,113 @@ elemento(
 
 
 /* ==================================================
-   BACKUP
+   EXPORTAR BACKUP
 ================================================== */
 
-elemento(
-    "botaoExportarBackup"
-).addEventListener(
+elemento("botaoExportarBackup").addEventListener(
     "click",
     function () {
         const backup = {
-            versao: 3,
-
-            exportadoEm:
-                new Date()
-                    .toISOString(),
-
-            motores:
-                motores,
-
-            historico:
-                historico,
-
-            movimentacoes:
-                movimentacoes
+            versao: 4,
+            exportadoEm: new Date().toISOString(),
+            motores: motores,
+            historico: historico,
+            movimentacoes: movimentacoes,
+            revisoes: revisoes
         };
 
+        const arquivo = new Blob(
+            [JSON.stringify(backup, null, 2)],
+            { type: "application/json" }
+        );
 
-        const texto =
-            JSON.stringify(
-                backup,
-                null,
-                2
-            );
+        const url = URL.createObjectURL(arquivo);
 
+        const link = document.createElement("a");
 
-        const arquivo =
-            new Blob(
-                [texto],
-                {
-                    type:
-                        "application/json"
-                }
-            );
-
-
-        const endereco =
-            URL.createObjectURL(
-                arquivo
-            );
-
-
-        const link =
-            document.createElement("a");
-
-
-        link.href = endereco;
-
+        link.href = url;
 
         link.download =
             "backup-portal-rtg-" +
-            new Date()
-                .toISOString()
-                .slice(0, 10) +
+            new Date().toISOString().slice(0, 10) +
             ".json";
 
-
-        document.body.appendChild(
-            link
-        );
-
-
+        document.body.appendChild(link);
         link.click();
         link.remove();
 
-
-        URL.revokeObjectURL(
-            endereco
-        );
+        URL.revokeObjectURL(url);
     }
 );
 
 
 /* ==================================================
-   RESTAURAÇÃO DO BACKUP
+   IMPORTAR BACKUP
 ================================================== */
 
-elemento(
-    "arquivoBackup"
-).addEventListener(
+elemento("arquivoBackup").addEventListener(
     "change",
     function (evento) {
-        const arquivo =
-            evento.target.files[0];
-
+        const arquivo = evento.target.files[0];
 
         if (!arquivo) {
             return;
         }
 
+        const leitor = new FileReader();
 
-        const leitor =
-            new FileReader();
+        leitor.onload = function () {
+            try {
+                const backup = JSON.parse(leitor.result);
 
-
-        leitor.onload =
-            function () {
-                try {
-                    const backup =
-                        JSON.parse(
-                            leitor.result
-                        );
-
-
-                    if (
-                        !Array.isArray(
-                            backup.motores
-                        ) ||
-                        !Array.isArray(
-                            backup.movimentacoes
-                        )
-                    ) {
-                        throw new Error(
-                            "Estrutura inválida"
-                        );
-                    }
-
-
-                    const confirmar =
-                        window.confirm(
-                            "A importação substituirá todos os dados atuais. Deseja continuar?"
-                        );
-
-
-                    if (!confirmar) {
-                        evento.target.value = "";
-                        return;
-                    }
-
-
-                    motores =
-                        backup.motores;
-
-
-                    historico =
-                        Array.isArray(
-                            backup.historico
-                        )
-                            ? backup.historico
-                            : [];
-
-
-                    movimentacoes =
-                        backup.movimentacoes;
-
-
-                    salvarDados(
-                        CHAVE_MOTORES,
-                        motores
-                    );
-
-
-                    salvarDados(
-                        CHAVE_HISTORICO,
-                        historico
-                    );
-
-
-                    salvarDados(
-                        CHAVE_MOVIMENTACOES,
-                        movimentacoes
-                    );
-
-
-                    atualizarTudo();
-
-
-                    mostrarMensagem(
-                        "mensagemDados",
-                        "Backup restaurado com sucesso.",
-                        "sucesso"
-                    );
-                } catch (erro) {
-                    mostrarMensagem(
-                        "mensagemDados",
-                        "O arquivo não é um backup válido do Portal RTG.",
-                        "erro"
-                    );
+                if (
+                    !Array.isArray(backup.motores) ||
+                    !Array.isArray(backup.movimentacoes)
+                ) {
+                    throw new Error("Backup inválido.");
                 }
 
+                if (!window.confirm(
+                    "Substituir todos os dados atuais pelo backup?"
+                )) {
+                    return;
+                }
 
+                motores = backup.motores;
+                historico = Array.isArray(backup.historico)
+                    ? backup.historico
+                    : [];
+
+                movimentacoes = backup.movimentacoes;
+
+                revisoes = Array.isArray(backup.revisoes)
+                    ? backup.revisoes
+                    : [];
+
+                salvarDados(CHAVE_MOTORES, motores);
+                salvarDados(CHAVE_HISTORICO, historico);
+                salvarDados(CHAVE_MOVIMENTACOES, movimentacoes);
+                salvarDados(CHAVE_REVISOES, revisoes);
+
+                atualizarTudo();
+
+                mostrarMensagem(
+                    "mensagemDados",
+                    "Backup restaurado com sucesso.",
+                    "sucesso"
+                );
+            } catch (erro) {
+                mostrarMensagem(
+                    "mensagemDados",
+                    "Não foi possível restaurar o backup.",
+                    "erro"
+                );
+            } finally {
                 evento.target.value = "";
-            };
+            }
+        };
 
-
-        leitor.readAsText(
-            arquivo
-        );
+        leitor.readAsText(arquivo);
     }
 );
 
@@ -2204,53 +1498,30 @@ elemento(
    APAGAR DADOS
 ================================================== */
 
-elemento(
-    "botaoApagarDados"
-).addEventListener(
+elemento("botaoApagarDados").addEventListener(
     "click",
     function () {
-        const confirmar =
-            window.confirm(
-                "Esta ação apagará motores atuais, histórico e movimentações deste navegador. Deseja continuar?"
-            );
-
-
-        if (!confirmar) {
+        if (!window.confirm(
+            "Apagar todos os motores, históricos, movimentações e revisões deste navegador?"
+        )) {
             return;
         }
-
 
         motores = [];
         historico = [];
         movimentacoes = [];
+        revisoes = [];
 
-
-        localStorage.removeItem(
-            CHAVE_MOTORES
-        );
-
-
-        localStorage.removeItem(
-            CHAVE_HISTORICO
-        );
-
-
-        localStorage.removeItem(
-            CHAVE_MOVIMENTACOES
-        );
-
-
-        elemento(
-            "resumoEngineLog"
-        ).textContent = "";
-
+        localStorage.removeItem(CHAVE_MOTORES);
+        localStorage.removeItem(CHAVE_HISTORICO);
+        localStorage.removeItem(CHAVE_MOVIMENTACOES);
+        localStorage.removeItem(CHAVE_REVISOES);
 
         atualizarTudo();
 
-
         mostrarMensagem(
             "mensagemDados",
-            "Os dados locais foram apagados.",
+            "Dados locais apagados.",
             "sucesso"
         );
     }
@@ -2262,36 +1533,19 @@ elemento(
 ================================================== */
 
 function atualizarIndicadores() {
-    elemento(
-        "totalRtg"
-    ).textContent =
+    elemento("totalRtg").textContent =
         equipamentos.length;
 
-
-    elemento(
-        "totalMotores"
-    ).textContent =
+    elemento("totalMotores").textContent =
         motores.length;
 
+    elemento("totalRevisar").textContent =
+        motores.filter(function (motor) {
+            return motor.situacao !== "Confirmado";
+        }).length;
 
-    elemento(
-        "totalRevisar"
-    ).textContent =
-        motores.filter(
-            function (motor) {
-                return (
-                    motor.situacao !==
-                    "Confirmado"
-                );
-            }
-        ).length;
-
-
-    elemento(
-        "totalHistorico"
-    ).textContent =
-        obterHistoricoUnificado()
-            .length;
+    elemento("totalHistorico").textContent =
+        obterHistoricoUnificado().length;
 }
 
 
@@ -2300,18 +1554,12 @@ function atualizarIndicadores() {
 ================================================== */
 
 function atualizarTudo() {
-    mostrarEquipamentos(
-        equipamentos
-    );
-
+    mostrarEquipamentos(equipamentos);
 
     mostrarEquipamentos(
         equipamentos,
-        elemento(
-            "listaCadastroEquipamentos"
-        )
+        elemento("listaCadastroEquipamentos")
     );
-
 
     mostrarHistorico();
     atualizarIndicadores();
@@ -2324,13 +1572,7 @@ function atualizarTudo() {
 
 preencherListaRtg();
 
-
-elemento(
-    "dataMovimentacao"
-).value =
-    new Date()
-        .toISOString()
-        .slice(0, 10);
-
+elemento("dataMovimentacao").value =
+    new Date().toISOString().slice(0, 10);
 
 atualizarTudo();
