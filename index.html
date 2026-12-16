@@ -11,10 +11,12 @@
 
     <title>Portal de Confiabilidade RTG</title>
 
-    <link rel="stylesheet" href="./style.css?v=5">
+    <link rel="stylesheet" href="./style.css?v=6">
 </head>
 
 <body>
+
+    <!-- CABEÇALHO -->
 
     <header class="cabecalho">
 
@@ -30,6 +32,8 @@
 
     </header>
 
+
+    <!-- MENU PRINCIPAL -->
 
     <nav class="menu">
 
@@ -96,9 +100,7 @@
 
                     <span>RTGs monitorados</span>
 
-                    <strong id="totalRtg">
-                        0
-                    </strong>
+                    <strong id="totalRtg">0</strong>
 
                 </article>
 
@@ -107,9 +109,7 @@
 
                     <span>Motores atuais</span>
 
-                    <strong id="totalMotores">
-                        0
-                    </strong>
+                    <strong id="totalMotores">0</strong>
 
                 </article>
 
@@ -118,9 +118,7 @@
 
                     <span>Dados a revisar</span>
 
-                    <strong id="totalRevisar">
-                        0
-                    </strong>
+                    <strong id="totalRevisar">0</strong>
 
                 </article>
 
@@ -129,9 +127,7 @@
 
                     <span>Registros históricos</span>
 
-                    <strong id="totalHistorico">
-                        0
-                    </strong>
+                    <strong id="totalHistorico">0</strong>
 
                 </article>
 
@@ -189,8 +185,8 @@
                         <h2>Histórico de motores</h2>
 
                         <p>
-                            Passagens importadas da aba Engine LOG e
-                            movimentações registradas no portal.
+                            Passagens importadas da aba Engine LOG
+                            e movimentações registradas no portal.
                         </p>
 
                     </div>
@@ -304,7 +300,8 @@
                         <h2>Equipamentos</h2>
 
                         <p>
-                            Motores atuais e quantidade de passagens históricas.
+                            Motores atuais e quantidade de
+                            passagens históricas.
                         </p>
 
                     </div>
@@ -577,15 +574,13 @@
                 <div class="backup-grade">
 
 
-                    <!-- MOTORES ATUAIS -->
-
                     <article class="backup-card">
 
                         <h3>Carga de motores atuais</h3>
 
                         <p>
-                            Carrega os motores atuais da planilha como
-                            “A revisar”, sem criar movimentações.
+                            Carrega os motores atuais da planilha
+                            como A revisar, sem criar movimentações.
                         </p>
 
                         <button
@@ -599,15 +594,12 @@
                     </article>
 
 
-                    <!-- ENGINE LOG -->
-
                     <article class="backup-card">
 
                         <h3>Importar Engine LOG</h3>
 
                         <p>
-                            No Excel, salve somente a aba Engine LOG
-                            como CSV UTF-8 e selecione o arquivo.
+                            Salve a aba Engine LOG como CSV UTF-8.
                             Duplicidades exatas serão ignoradas.
                         </p>
 
@@ -622,15 +614,13 @@
                     </article>
 
 
-                    <!-- EXPORTAR BACKUP -->
-
                     <article class="backup-card">
 
                         <h3>Exportar backup</h3>
 
                         <p>
-                            Baixa motores atuais, histórico e
-                            movimentações em arquivo JSON.
+                            Baixa motores atuais, histórico
+                            e movimentações em arquivo JSON.
                         </p>
 
                         <button
@@ -643,8 +633,6 @@
 
                     </article>
 
-
-                    <!-- IMPORTAR BACKUP -->
 
                     <article class="backup-card">
 
@@ -662,8 +650,6 @@
 
                     </article>
 
-
-                    <!-- APAGAR DADOS -->
 
                     <article class="backup-card backup-perigo">
 
@@ -696,8 +682,8 @@
                 <div class="aviso">
 
                     Os dados ficam neste navegador.
-                    Exporte um backup após cada revisão ou
-                    importação importante.
+                    Exporte um backup após cada revisão
+                    ou importação importante.
 
                 </div>
 
@@ -708,7 +694,7 @@
     </main>
 
 
-    <!-- JANELA DE DETALHES -->
+    <!-- JANELA DE DETALHES DO RTG -->
 
     <div
         id="fundoModal"
@@ -763,7 +749,7 @@
 
                 <article class="detalhe">
 
-                    <span>Situação</span>
+                    <span>Situação do cadastro</span>
 
                     <strong id="situacaoMotor">
                         Sem dados
@@ -774,7 +760,7 @@
 
                 <article class="detalhe">
 
-                    <span>Última atualização</span>
+                    <span>Data de instalação</span>
 
                     <strong id="ultimaMovimentacao">
                         Sem dados
@@ -818,6 +804,163 @@
             </div>
 
 
+            <!-- NOVOS BOTÕES DE REVISÃO -->
+
+            <div class="acoes-revisao">
+
+                <button
+                    id="botaoConfirmarMotor"
+                    class="botao-confirmar"
+                    type="button"
+                >
+                    Confirmar motor atual
+                </button>
+
+
+                <button
+                    id="botaoCorrigirMotor"
+                    class="botao-secundario"
+                    type="button"
+                >
+                    Corrigir cadastro
+                </button>
+
+            </div>
+
+
+            <!-- FORMULÁRIO DE CORREÇÃO CADASTRAL -->
+
+            <form
+                id="formularioCorrecao"
+                class="formulario-correcao"
+                hidden
+            >
+
+                <h3>Corrigir cadastro do motor</h3>
+
+                <p>
+                    Utilize esta opção somente para corrigir
+                    informações cadastradas incorretamente.
+                    Para uma troca física, use Movimentar motor.
+                </p>
+
+
+                <div class="grade-formulario">
+
+                    <div class="campo">
+
+                        <label for="correcaoNumeroMotor">
+                            Número do motor
+                        </label>
+
+                        <input
+                            id="correcaoNumeroMotor"
+                            type="text"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="correcaoDataInstalacao">
+                            Data de instalação
+                        </label>
+
+                        <input
+                            id="correcaoDataInstalacao"
+                            type="date"
+                        >
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="correcaoOM">
+                            OM de instalação
+                        </label>
+
+                        <input
+                            id="correcaoOM"
+                            type="text"
+                        >
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="correcaoSituacao">
+                            Situação após correção
+                        </label>
+
+                        <select id="correcaoSituacao">
+
+                            <option value="A revisar">
+                                A revisar
+                            </option>
+
+                            <option value="Confirmado">
+                                Confirmado
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="campo campo-total">
+
+                        <label for="correcaoMotivo">
+                            Motivo da correção
+                        </label>
+
+                        <textarea
+                            id="correcaoMotivo"
+                            rows="3"
+                            placeholder="Explique o que estava incorreto"
+                            required
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <div class="acoes-formulario">
+
+                    <button
+                        id="botaoCancelarCorrecao"
+                        class="botao-secundario"
+                        type="button"
+                    >
+                        Cancelar
+                    </button>
+
+
+                    <button
+                        class="botao-principal"
+                        type="submit"
+                    >
+                        Salvar correção
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <div
+                id="mensagemRevisao"
+                class="mensagem-formulario"
+                aria-live="polite"
+            ></div>
+
+
+            <!-- BOTÕES EXISTENTES -->
+
             <div class="acoes-modal">
 
                 <button
@@ -844,7 +987,7 @@
     </div>
 
 
-    <script src="./script.js?v=5"></script>
+    <script src="./script.js?v=6"></script>
 
 </body>
 
