@@ -11,7 +11,7 @@
 
     <title>Portal de Confiabilidade RTG</title>
 
-    <link rel="stylesheet" href="./style.css?v=6">
+    <link rel="stylesheet" href="./style.css?v=7">
 </head>
 
 <body>
@@ -87,7 +87,9 @@
     <main class="container conteudo-principal">
 
 
-        <!-- PAINEL GERAL -->
+        <!-- =========================================
+             PAINEL GERAL
+        ========================================== -->
 
         <section
             id="telaPainel"
@@ -169,7 +171,9 @@
         </section>
 
 
-        <!-- HISTÓRICO DE MOTORES -->
+        <!-- =========================================
+             HISTÓRICO DE MOTORES
+        ========================================== -->
 
         <section
             id="telaHistorico"
@@ -185,8 +189,8 @@
                         <h2>Histórico de motores</h2>
 
                         <p>
-                            Passagens importadas da aba Engine LOG
-                            e movimentações registradas no portal.
+                            Consulte, revise e confirme as passagens
+                            dos motores pelos equipamentos.
                         </p>
 
                     </div>
@@ -200,10 +204,14 @@
                         id="pesquisaHistorico"
                         type="search"
                         placeholder="Pesquisar RTG, motor, OM ou observação"
+                        aria-label="Pesquisar histórico"
                     >
 
 
-                    <select id="filtroOrigem">
+                    <select
+                        id="filtroOrigem"
+                        aria-label="Filtrar por origem"
+                    >
 
                         <option value="">
                             Todas as origens
@@ -220,7 +228,10 @@
                     </select>
 
 
-                    <select id="filtroSituacao">
+                    <select
+                        id="filtroSituacao"
+                        aria-label="Filtrar por situação"
+                    >
 
                         <option value="">
                             Todas as situações
@@ -258,6 +269,10 @@
                                 <th>Horas</th>
                                 <th>Origem</th>
                                 <th>Situação</th>
+
+                                <!-- NOVA COLUNA -->
+
+                                <th>Ações</th>
                             </tr>
 
                         </thead>
@@ -267,7 +282,7 @@
 
                             <tr>
 
-                                <td colspan="8">
+                                <td colspan="9">
                                     Nenhum registro encontrado.
                                 </td>
 
@@ -284,7 +299,9 @@
         </section>
 
 
-        <!-- EQUIPAMENTOS -->
+        <!-- =========================================
+             EQUIPAMENTOS
+        ========================================== -->
 
         <section
             id="telaEquipamentos"
@@ -319,7 +336,9 @@
         </section>
 
 
-        <!-- MOVIMENTAR MOTOR -->
+        <!-- =========================================
+             MOVIMENTAR MOTOR
+        ========================================== -->
 
         <section
             id="telaMovimentar"
@@ -546,7 +565,9 @@
         </section>
 
 
-        <!-- DADOS E BACKUP -->
+        <!-- =========================================
+             DADOS E BACKUP
+        ========================================== -->
 
         <section
             id="telaDados"
@@ -574,6 +595,8 @@
                 <div class="backup-grade">
 
 
+                    <!-- CARGA INICIAL -->
+
                     <article class="backup-card">
 
                         <h3>Carga de motores atuais</h3>
@@ -593,6 +616,8 @@
 
                     </article>
 
+
+                    <!-- IMPORTAÇÃO ENGINE LOG -->
 
                     <article class="backup-card">
 
@@ -614,13 +639,15 @@
                     </article>
 
 
+                    <!-- EXPORTAR BACKUP -->
+
                     <article class="backup-card">
 
                         <h3>Exportar backup</h3>
 
                         <p>
-                            Baixa motores atuais, histórico
-                            e movimentações em arquivo JSON.
+                            Baixa motores atuais, histórico,
+                            movimentações e revisões em JSON.
                         </p>
 
                         <button
@@ -633,6 +660,8 @@
 
                     </article>
 
+
+                    <!-- IMPORTAR BACKUP -->
 
                     <article class="backup-card">
 
@@ -650,6 +679,8 @@
 
                     </article>
 
+
+                    <!-- APAGAR DADOS -->
 
                     <article class="backup-card backup-perigo">
 
@@ -694,7 +725,9 @@
     </main>
 
 
-    <!-- JANELA DE DETALHES DO RTG -->
+    <!-- =========================================
+         JANELA DE DETALHES DO RTG
+    ========================================== -->
 
     <div
         id="fundoModal"
@@ -804,7 +837,7 @@
             </div>
 
 
-            <!-- NOVOS BOTÕES DE REVISÃO -->
+            <!-- CONFIRMAÇÃO DO MOTOR ATUAL -->
 
             <div class="acoes-revisao">
 
@@ -828,7 +861,7 @@
             </div>
 
 
-            <!-- FORMULÁRIO DE CORREÇÃO CADASTRAL -->
+            <!-- FORMULÁRIO DE CORREÇÃO DO MOTOR ATUAL -->
 
             <form
                 id="formularioCorrecao"
@@ -839,7 +872,7 @@
                 <h3>Corrigir cadastro do motor</h3>
 
                 <p>
-                    Utilize esta opção somente para corrigir
+                    Use esta opção somente para corrigir
                     informações cadastradas incorretamente.
                     Para uma troca física, use Movimentar motor.
                 </p>
@@ -959,7 +992,7 @@
             ></div>
 
 
-            <!-- BOTÕES EXISTENTES -->
+            <!-- BOTÕES DE HISTÓRICO E MOVIMENTAÇÃO -->
 
             <div class="acoes-modal">
 
@@ -987,7 +1020,361 @@
     </div>
 
 
-    <script src="./script.js?v=6"></script>
+    <!-- =========================================
+         NOVA JANELA DE REVISÃO DO HISTÓRICO
+    ========================================== -->
+
+    <div
+        id="fundoModalHistorico"
+        class="fundo-modal"
+        aria-hidden="true"
+    >
+
+        <section
+            class="modal modal-historico"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tituloModalHistorico"
+        >
+
+            <div class="modal-topo">
+
+                <div>
+
+                    <h2 id="tituloModalHistorico">
+                        Revisar registro histórico
+                    </h2>
+
+                    <p>
+                        Confira os dados antes de confirmar.
+                    </p>
+
+                </div>
+
+
+                <button
+                    id="botaoFecharHistorico"
+                    class="botao-fechar"
+                    type="button"
+                    aria-label="Fechar revisão"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <!-- RESUMO DO REGISTRO -->
+
+            <div class="detalhes">
+
+                <article class="detalhe">
+
+                    <span>Equipamento</span>
+
+                    <strong id="historicoEquipamento">
+                        -
+                    </strong>
+
+                </article>
+
+
+                <article class="detalhe">
+
+                    <span>Número do motor</span>
+
+                    <strong id="historicoMotor">
+                        -
+                    </strong>
+
+                </article>
+
+
+                <article class="detalhe">
+
+                    <span>Data de entrada</span>
+
+                    <strong id="historicoEntrada">
+                        -
+                    </strong>
+
+                </article>
+
+
+                <article class="detalhe">
+
+                    <span>Data de saída</span>
+
+                    <strong id="historicoSaida">
+                        -
+                    </strong>
+
+                </article>
+
+
+                <article class="detalhe">
+
+                    <span>OM</span>
+
+                    <strong id="historicoOM">
+                        -
+                    </strong>
+
+                </article>
+
+
+                <article class="detalhe">
+
+                    <span>Horas utilizadas</span>
+
+                    <strong id="historicoHoras">
+                        -
+                    </strong>
+
+                </article>
+
+
+                <article class="detalhe">
+
+                    <span>Situação</span>
+
+                    <strong id="historicoSituacao">
+                        A revisar
+                    </strong>
+
+                </article>
+
+
+                <article class="detalhe">
+
+                    <span>Origem</span>
+
+                    <strong id="historicoOrigem">
+                        Engine LOG
+                    </strong>
+
+                </article>
+
+            </div>
+
+
+            <!-- OBSERVAÇÃO ORIGINAL -->
+
+            <div class="aviso">
+
+                <strong>Observação do registro:</strong>
+
+                <p id="historicoObservacao">
+                    Nenhuma observação informada.
+                </p>
+
+            </div>
+
+
+            <!-- BOTÕES DE REVISÃO -->
+
+            <div class="acoes-revisao">
+
+                <button
+                    id="botaoConfirmarHistorico"
+                    class="botao-confirmar"
+                    type="button"
+                >
+                    Confirmar registro
+                </button>
+
+
+                <button
+                    id="botaoCorrigirHistorico"
+                    class="botao-secundario"
+                    type="button"
+                >
+                    Corrigir registro
+                </button>
+
+
+                <button
+                    id="botaoReabrirHistorico"
+                    class="botao-secundario"
+                    type="button"
+                >
+                    Reabrir revisão
+                </button>
+
+            </div>
+
+
+            <!-- FORMULÁRIO DE CORREÇÃO DO HISTÓRICO -->
+
+            <form
+                id="formularioCorrecaoHistorico"
+                class="formulario-correcao"
+                hidden
+            >
+
+                <h3>Corrigir registro histórico</h3>
+
+                <p>
+                    Esta correção altera somente o cadastro histórico.
+                    Não modifica o motor atual do equipamento.
+                </p>
+
+
+                <div class="grade-formulario">
+
+                    <div class="campo">
+
+                        <label for="correcaoHistoricoMotor">
+                            Número do motor
+                        </label>
+
+                        <input
+                            id="correcaoHistoricoMotor"
+                            type="text"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="correcaoHistoricoEntrada">
+                            Data de entrada
+                        </label>
+
+                        <input
+                            id="correcaoHistoricoEntrada"
+                            type="date"
+                        >
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="correcaoHistoricoSaida">
+                            Data de saída
+                        </label>
+
+                        <input
+                            id="correcaoHistoricoSaida"
+                            type="date"
+                        >
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="correcaoHistoricoOM">
+                            OM
+                        </label>
+
+                        <input
+                            id="correcaoHistoricoOM"
+                            type="text"
+                        >
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="correcaoHistoricoHoras">
+                            Horas utilizadas
+                        </label>
+
+                        <input
+                            id="correcaoHistoricoHoras"
+                            type="text"
+                        >
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="correcaoHistoricoSituacao">
+                            Situação após correção
+                        </label>
+
+                        <select id="correcaoHistoricoSituacao">
+
+                            <option value="A revisar">
+                                A revisar
+                            </option>
+
+                            <option value="Confirmado">
+                                Confirmado
+                            </option>
+
+                            <option value="Alerta">
+                                Alerta
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="campo campo-total">
+
+                        <label for="correcaoHistoricoMotivo">
+                            Motivo da correção
+                        </label>
+
+                        <textarea
+                            id="correcaoHistoricoMotivo"
+                            rows="3"
+                            placeholder="Descreva o motivo da correção"
+                            required
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <div class="acoes-formulario">
+
+                    <button
+                        id="botaoCancelarCorrecaoHistorico"
+                        class="botao-secundario"
+                        type="button"
+                    >
+                        Cancelar
+                    </button>
+
+
+                    <button
+                        class="botao-principal"
+                        type="submit"
+                    >
+                        Salvar correção
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <!-- MENSAGENS -->
+
+            <div
+                id="mensagemHistorico"
+                class="mensagem-formulario"
+                aria-live="polite"
+            ></div>
+
+        </section>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="./script.js?v=7"></script>
 
 </body>
 
