@@ -1207,3 +1207,235 @@ input[readonly] {
         grid-column: auto;
     }
 }
+
+
+/* ==================================================
+   REVISÃO DOS REGISTROS HISTÓRICOS
+================================================== */
+
+/* Janela de revisão */
+
+.modal-historico {
+    width: min(800px, 100%);
+    max-height: 88vh;
+    overflow-y: auto;
+}
+
+/* Organização dos botões */
+
+.acoes-revisao {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 18px;
+
+    border-top: 1px solid var(--borda);
+}
+
+/* Botão verde para confirmar */
+
+.botao-confirmar {
+    padding: 11px 17px;
+
+    color: var(--branco);
+    background-color: var(--verde);
+
+    border: 1px solid var(--verde);
+    border-radius: 9px;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        transform 0.15s ease;
+}
+
+.botao-confirmar:hover {
+    background-color: #116b46;
+    border-color: #116b46;
+
+    transform: translateY(-1px);
+}
+
+.botao-confirmar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ==================================================
+   BOTÕES DE AÇÃO NA TABELA
+================================================== */
+
+.botao-acao-historico {
+    padding: 7px 12px;
+
+    color: var(--azul-escuro);
+    background-color: var(--azul-claro);
+
+    border: 1px solid #c9ddeb;
+    border-radius: 7px;
+
+    font-size: 12px;
+    font-weight: bold;
+
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.botao-acao-historico:hover {
+    background-color: #d3e7f5;
+    border-color: var(--azul);
+}
+
+.tabela td:last-child {
+    white-space: nowrap;
+}
+
+/* ==================================================
+   FORMULÁRIO DE CORREÇÃO HISTÓRICA
+================================================== */
+
+.formulario-correcao {
+    margin-top: 22px;
+    padding: 20px;
+
+    background-color: #f8fafc;
+
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+}
+
+/* Mantém o formulário escondido inicialmente */
+
+.formulario-correcao[hidden] {
+    display: none;
+}
+
+.formulario-correcao h3 {
+    margin: 0 0 10px;
+
+    color: var(--azul-escuro);
+    font-size: 19px;
+}
+
+.formulario-correcao > p {
+    margin: 0 0 20px;
+
+    color: var(--cinza);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Campos do formulário */
+
+.formulario-correcao .grade-formulario {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.formulario-correcao .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.formulario-correcao .campo-total {
+    grid-column: 1 / -1;
+}
+
+.formulario-correcao input,
+.formulario-correcao select,
+.formulario-correcao textarea {
+    width: 100%;
+}
+
+/* ==================================================
+   OBSERVAÇÕES DO REGISTRO
+================================================== */
+
+.modal-historico .aviso {
+    margin-top: 18px;
+}
+
+.modal-historico .aviso p {
+    margin: 8px 0 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* ==================================================
+   MENSAGENS DE REVISÃO
+================================================== */
+
+#mensagemHistorico,
+#mensagemRevisao {
+    margin-top: 16px;
+}
+
+/* ==================================================
+   DESTAQUE DAS LINHAS DO HISTÓRICO
+================================================== */
+
+.tabela tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+.tabela tbody tr:hover td {
+    background-color: #f1f7fb;
+}
+
+/* ==================================================
+   ACESSIBILIDADE
+================================================== */
+
+.botao-confirmar:focus-visible,
+.botao-acao-historico:focus-visible,
+.botao-secundario:focus-visible {
+    outline: 3px solid rgba(36, 103, 154, 0.35);
+    outline-offset: 2px;
+}
+
+/* ==================================================
+   ADAPTAÇÃO PARA CELULAR
+================================================== */
+
+@media (max-width: 620px) {
+
+    .modal-historico {
+        padding: 16px;
+    }
+
+    .acoes-revisao {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .acoes-revisao button {
+        width: 100%;
+    }
+
+    .formulario-correcao {
+        padding: 15px;
+    }
+
+    .formulario-correcao .grade-formulario {
+        grid-template-columns: 1fr;
+    }
+
+    .formulario-correcao .campo-total {
+        grid-column: auto;
+    }
+
+    .botao-acao-historico {
+        min-height: 36px;
+    }
+}
