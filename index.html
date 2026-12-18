@@ -2,99 +2,76 @@
 <html lang="pt-BR">
 
 <head>
-    <meta charset="UTF-8">
+    <!-- ==========================================
+         CONFIGURAÇÕES DO DOCUMENTO
+    =========================================== -->
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Portal de Confiabilidade RTG</title>
 
-    <link rel="stylesheet" href="./style.css?v=7">
+    <link rel="stylesheet" href="./style.css?v=8">
 </head>
 
 <body>
 
-    <!-- CABEÇALHO -->
+    <!-- ==========================================
+         01. CABEÇALHO
+    =========================================== -->
 
     <header class="cabecalho">
-
         <div class="container">
-
             <h1>Portal de Confiabilidade RTG</h1>
-
-            <p>
-                Rastreabilidade de motores e análises de óleo ALS
-            </p>
-
+            <p>Rastreabilidade de motores e análises de óleo ALS</p>
         </div>
-
     </header>
 
 
-    <!-- MENU PRINCIPAL -->
+    <!-- ==========================================
+         02. MENU PRINCIPAL
+    =========================================== -->
 
-    <nav class="menu">
-
+    <nav class="menu" aria-label="Menu principal">
         <div class="container menu-conteudo">
 
-            <button
-                id="botaoPainel"
-                class="botao-menu ativo"
-                type="button"
-            >
+            <button id="botaoPainel" class="botao-menu ativo" type="button">
                 Painel geral
             </button>
 
-            <button
-                id="botaoHistorico"
-                class="botao-menu"
-                type="button"
-            >
+            <button id="botaoHistorico" class="botao-menu" type="button">
                 Histórico de motores
             </button>
 
-            <button
-                id="botaoEquipamentos"
-                class="botao-menu"
-                type="button"
-            >
+            <button id="botaoEquipamentos" class="botao-menu" type="button">
                 Equipamentos
             </button>
 
-            <button
-                id="botaoMovimentar"
-                class="botao-menu"
-                type="button"
-            >
+            <button id="botaoMovimentar" class="botao-menu" type="button">
                 Movimentar motor
             </button>
 
-            <button
-                id="botaoDados"
-                class="botao-menu"
-                type="button"
-            >
+            <button id="botaoDados" class="botao-menu" type="button">
                 Dados e backup
             </button>
 
         </div>
-
     </nav>
 
 
+    <!-- ==========================================
+         03. CONTEÚDO PRINCIPAL
+    =========================================== -->
+
     <main class="container conteudo-principal">
 
+        <!-- ======================================
+             03.1 PAINEL GERAL
+        ======================================= -->
 
-        <!-- PAINEL GERAL -->
+        <section id="telaPainel" class="tela ativa" aria-label="Painel geral">
 
-        <section
-            id="telaPainel"
-            class="tela ativa"
-        >
-
-            <section class="cards">
+            <div class="cards">
 
                 <article class="card card-azul">
                     <span>RTGs monitorados</span>
@@ -116,19 +93,15 @@
                     <strong id="totalHistorico">0</strong>
                 </article>
 
-            </section>
+            </div>
 
 
-            <section class="painel">
+            <section class="painel" aria-labelledby="tituloEquipamentosPainel">
 
                 <div class="painel-topo">
-
                     <div>
-                        <h2>Equipamentos RTG</h2>
-
-                        <p>
-                            Pesquise e selecione um equipamento.
-                        </p>
+                        <h2 id="tituloEquipamentosPainel">Equipamentos RTG</h2>
+                        <p>Pesquise e selecione um equipamento.</p>
                     </div>
 
                     <input
@@ -137,41 +110,32 @@
                         placeholder="Pesquisar RTG, fabricante, TAG ou motor"
                         aria-label="Pesquisar equipamentos"
                     >
-
                 </div>
 
-                <div
-                    id="listaEquipamentos"
-                    class="grade-equipamentos"
-                ></div>
+                <div id="listaEquipamentos" class="grade-equipamentos"></div>
 
             </section>
 
         </section>
 
 
-        <!-- HISTÓRICO DE MOTORES -->
+        <!-- ======================================
+             03.2 HISTÓRICO DE MOTORES
+        ======================================= -->
 
-        <section
-            id="telaHistorico"
-            class="tela"
-        >
+        <section id="telaHistorico" class="tela" aria-label="Histórico de motores">
 
             <section class="painel">
 
                 <div class="titulo-tela">
-
                     <div>
                         <h2>Histórico de motores</h2>
-
-                        <p>
-                            Consulte, revise e confirme as passagens
-                            dos motores pelos equipamentos.
-                        </p>
+                        <p>Consulte, revise e confirme as passagens dos motores pelos equipamentos.</p>
                     </div>
-
                 </div>
 
+
+                <!-- Filtros -->
 
                 <div class="filtros-historico">
 
@@ -182,19 +146,13 @@
                         aria-label="Pesquisar histórico"
                     >
 
-                    <select
-                        id="filtroOrigem"
-                        aria-label="Filtrar por origem"
-                    >
+                    <select id="filtroOrigem" aria-label="Filtrar por origem">
                         <option value="">Todas as origens</option>
                         <option value="Engine LOG">Engine LOG</option>
                         <option value="Portal">Portal</option>
                     </select>
 
-                    <select
-                        id="filtroSituacao"
-                        aria-label="Filtrar por situação"
-                    >
+                    <select id="filtroSituacao" aria-label="Filtrar por situação">
                         <option value="">Todas as situações</option>
                         <option value="A revisar">A revisar</option>
                         <option value="Confirmado">Confirmado</option>
@@ -204,20 +162,19 @@
                 </div>
 
 
+                <!-- Tabela -->
+
                 <div class="tabela-container">
 
                     <table class="tabela">
-
                         <thead>
                             <tr>
                                 <th>Equipamento</th>
                                 <th>Motor</th>
                                 <th>Entrada</th>
                                 <th>Saída</th>
-
                                 <th>OM de entrada</th>
                                 <th>OM de saída</th>
-
                                 <th>Horas</th>
                                 <th>Origem</th>
                                 <th>Situação</th>
@@ -227,12 +184,9 @@
 
                         <tbody id="corpoHistorico">
                             <tr>
-                                <td colspan="10">
-                                    Nenhum registro encontrado.
-                                </td>
+                                <td colspan="10">Nenhum registro encontrado.</td>
                             </tr>
                         </tbody>
-
                     </table>
 
                 </div>
@@ -242,26 +196,19 @@
         </section>
 
 
-        <!-- EQUIPAMENTOS -->
+        <!-- ======================================
+             03.3 EQUIPAMENTOS
+        ======================================= -->
 
-        <section
-            id="telaEquipamentos"
-            class="tela"
-        >
+        <section id="telaEquipamentos" class="tela" aria-label="Equipamentos">
 
             <section class="painel">
 
                 <div class="titulo-tela">
-
                     <div>
                         <h2>Equipamentos</h2>
-
-                        <p>
-                            Motores atuais e quantidade de
-                            passagens históricas.
-                        </p>
+                        <p>Motores atuais e quantidade de passagens históricas.</p>
                     </div>
-
                 </div>
 
                 <div
@@ -274,26 +221,19 @@
         </section>
 
 
-        <!-- MOVIMENTAR MOTOR -->
+        <!-- ======================================
+             03.4 MOVIMENTAR MOTOR
+        ======================================= -->
 
-        <section
-            id="telaMovimentar"
-            class="tela"
-        >
+        <section id="telaMovimentar" class="tela" aria-label="Movimentar motor">
 
             <section class="painel formulario-painel">
 
                 <div class="titulo-tela">
-
                     <div>
                         <h2>Movimentar motor</h2>
-
-                        <p>
-                            Registre instalação, troca ou remoção.
-                            O evento será incluído no histórico.
-                        </p>
+                        <p>Registre instalação, troca ou remoção. O evento será incluído no histórico.</p>
                     </div>
-
                 </div>
 
 
@@ -302,44 +242,28 @@
                     <div class="grade-formulario">
 
                         <div class="campo">
+                            <label for="tipoMovimentacao">Tipo de movimentação</label>
 
-                            <label for="tipoMovimentacao">
-                                Tipo de movimentação
-                            </label>
-
-                            <select
-                                id="tipoMovimentacao"
-                                required
-                            >
+                            <select id="tipoMovimentacao" required>
                                 <option value="Troca">Troca</option>
                                 <option value="Instalação">Instalação</option>
                                 <option value="Remoção">Remoção</option>
                             </select>
-
                         </div>
 
 
                         <div class="campo">
+                            <label for="equipamentoMovimentacao">Equipamento</label>
 
-                            <label for="equipamentoMovimentacao">
-                                Equipamento
-                            </label>
-
-                            <select
-                                id="equipamentoMovimentacao"
-                                required
-                            >
+                            <select id="equipamentoMovimentacao" required>
                                 <option value="">Selecione</option>
                             </select>
-
                         </div>
 
 
                         <div class="campo">
-
                             <label for="motorAtualFormulario">
-                                Motor atualmente no equipamento
-                                (será retirado na troca)
+                                Motor atualmente no equipamento (será retirado na troca)
                             </label>
 
                             <input
@@ -348,60 +272,40 @@
                                 value="Nenhum motor cadastrado"
                                 readonly
                             >
-
                         </div>
 
 
                         <div class="campo">
-
-                            <label for="motorInstalado">
-                                Motor que será instalado (novo)
-                            </label>
+                            <label for="motorInstalado">Motor que será instalado (novo)</label>
 
                             <input
                                 id="motorInstalado"
                                 type="text"
                                 placeholder="Número de série do novo motor"
                             >
-
                         </div>
 
 
                         <div class="campo">
+                            <label for="dataMovimentacao">Data da movimentação</label>
 
-                            <label for="dataMovimentacao">
-                                Data da movimentação
-                            </label>
-
-                            <input
-                                id="dataMovimentacao"
-                                type="date"
-                                required
-                            >
-
+                            <input id="dataMovimentacao" type="date" required>
                         </div>
 
 
                         <div class="campo">
-
-                            <label for="ordemManutencaoFormulario">
-                                OM da movimentação
-                            </label>
+                            <label for="ordemManutencaoFormulario">OM da movimentação</label>
 
                             <input
                                 id="ordemManutencaoFormulario"
                                 type="text"
                                 placeholder="OM da troca, instalação ou remoção"
                             >
-
                         </div>
 
 
                         <div class="campo">
-
-                            <label for="horimetroMovimentacao">
-                                Horímetro
-                            </label>
+                            <label for="horimetroMovimentacao">Horímetro</label>
 
                             <input
                                 id="horimetroMovimentacao"
@@ -409,36 +313,27 @@
                                 min="0"
                                 placeholder="Horímetro do equipamento"
                             >
-
                         </div>
 
 
                         <div class="campo">
-
-                            <label for="situacaoMovimentacao">
-                                Situação
-                            </label>
+                            <label for="situacaoMovimentacao">Situação</label>
 
                             <select id="situacaoMovimentacao">
                                 <option value="A revisar">A revisar</option>
                                 <option value="Confirmado">Confirmado</option>
                             </select>
-
                         </div>
 
 
                         <div class="campo campo-total">
-
-                            <label for="motivoMovimentacao">
-                                Observação
-                            </label>
+                            <label for="motivoMovimentacao">Observação</label>
 
                             <textarea
                                 id="motivoMovimentacao"
                                 rows="4"
                                 placeholder="Motivo ou observação da movimentação"
                             ></textarea>
-
                         </div>
 
                     </div>
@@ -461,10 +356,7 @@
                             Limpar
                         </button>
 
-                        <button
-                            class="botao-principal"
-                            type="submit"
-                        >
+                        <button class="botao-principal" type="submit">
                             Registrar movimentação
                         </button>
 
@@ -477,38 +369,30 @@
         </section>
 
 
-        <!-- DADOS E BACKUP -->
+        <!-- ======================================
+             03.5 DADOS E BACKUP
+        ======================================= -->
 
-        <section
-            id="telaDados"
-            class="tela"
-        >
+        <section id="telaDados" class="tela" aria-label="Dados e backup">
 
             <section class="painel">
 
                 <div class="titulo-tela">
-
                     <div>
                         <h2>Dados e backup</h2>
-
-                        <p>
-                            Carga inicial, importação da aba Engine LOG
-                            e cópias de segurança.
-                        </p>
+                        <p>Carga inicial, importação do Engine LOG e cópias de segurança.</p>
                     </div>
-
                 </div>
 
 
                 <div class="backup-grade">
 
                     <article class="backup-card">
-
                         <h3>Carga de motores atuais</h3>
 
                         <p>
-                            Carrega os motores atuais da planilha
-                            como A revisar, sem criar movimentações.
+                            Carrega os motores atuais da planilha como A revisar,
+                            sem criar movimentações.
                         </p>
 
                         <button
@@ -518,12 +402,10 @@
                         >
                             Carregar motores atuais
                         </button>
-
                     </article>
 
 
                     <article class="backup-card">
-
                         <h3>Importar Engine LOG</h3>
 
                         <p>
@@ -538,17 +420,15 @@
                         >
 
                         <small id="resumoEngineLog"></small>
-
                     </article>
 
 
                     <article class="backup-card">
-
                         <h3>Exportar backup</h3>
 
                         <p>
-                            Baixa motores atuais, histórico,
-                            movimentações e revisões em JSON.
+                            Baixa motores atuais, histórico, movimentações
+                            e revisões em arquivo JSON.
                         </p>
 
                         <button
@@ -558,34 +438,26 @@
                         >
                             Exportar backup
                         </button>
-
                     </article>
 
 
                     <article class="backup-card">
-
                         <h3>Importar backup</h3>
 
-                        <p>
-                            Restaura um backup completo do Portal RTG.
-                        </p>
+                        <p>Restaura um backup completo do Portal RTG.</p>
 
                         <input
                             id="arquivoBackup"
                             type="file"
                             accept=".json,application/json"
                         >
-
                     </article>
 
 
                     <article class="backup-card backup-perigo">
-
                         <h3>Apagar dados locais</h3>
 
-                        <p>
-                            Remove os dados salvos neste navegador.
-                        </p>
+                        <p>Remove os dados salvos neste navegador.</p>
 
                         <button
                             id="botaoApagarDados"
@@ -594,7 +466,6 @@
                         >
                             Apagar dados
                         </button>
-
                     </article>
 
                 </div>
@@ -608,9 +479,8 @@
 
 
                 <div class="aviso">
-                    Os dados ficam neste navegador.
-                    Exporte um backup após cada revisão
-                    ou importação importante.
+                    Os dados ficam salvos somente neste navegador.
+                    Exporte um backup após cada revisão ou importação importante.
                 </div>
 
             </section>
@@ -620,13 +490,11 @@
     </main>
 
 
-    <!-- JANELA DE DETALHES DO RTG -->
+    <!-- ==========================================
+         04. MODAL DO MOTOR ATUAL
+    =========================================== -->
 
-    <div
-        id="fundoModal"
-        class="fundo-modal"
-        aria-hidden="true"
-    >
+    <div id="fundoModal" class="fundo-modal" aria-hidden="true">
 
         <section
             class="modal"
@@ -636,7 +504,6 @@
         >
 
             <div class="modal-topo">
-
                 <div>
                     <h2 id="tituloModal">Equipamento</h2>
                     <p id="subtituloModal"></p>
@@ -650,7 +517,6 @@
                 >
                     ×
                 </button>
-
             </div>
 
 
@@ -689,8 +555,6 @@
             </div>
 
 
-            <!-- CONFIRMAÇÃO DO MOTOR ATUAL -->
-
             <div class="acoes-revisao">
 
                 <button
@@ -712,19 +576,14 @@
             </div>
 
 
-            <!-- FORMULÁRIO DE CORREÇÃO DO MOTOR ATUAL -->
+            <!-- Correção do motor atual -->
 
-            <form
-                id="formularioCorrecao"
-                class="formulario-correcao"
-                hidden
-            >
+            <form id="formularioCorrecao" class="formulario-correcao" hidden>
 
                 <h3>Corrigir cadastro do motor</h3>
 
                 <p>
-                    Use esta opção somente para corrigir
-                    informações cadastradas incorretamente.
+                    Corrija informações cadastradas incorretamente.
                     Para uma troca física, use Movimentar motor.
                 </p>
 
@@ -732,43 +591,22 @@
                 <div class="grade-formulario">
 
                     <div class="campo">
-                        <label for="correcaoNumeroMotor">
-                            Número do motor
-                        </label>
-                        <input
-                            id="correcaoNumeroMotor"
-                            type="text"
-                            required
-                        >
+                        <label for="correcaoNumeroMotor">Número do motor</label>
+                        <input id="correcaoNumeroMotor" type="text" required>
                     </div>
 
-
                     <div class="campo">
-                        <label for="correcaoDataInstalacao">
-                            Data de instalação
-                        </label>
-                        <input
-                            id="correcaoDataInstalacao"
-                            type="date"
-                        >
+                        <label for="correcaoDataInstalacao">Data de instalação</label>
+                        <input id="correcaoDataInstalacao" type="date">
                     </div>
 
-
                     <div class="campo">
-                        <label for="correcaoOM">
-                            OM de instalação
-                        </label>
-                        <input
-                            id="correcaoOM"
-                            type="text"
-                        >
+                        <label for="correcaoOM">OM de instalação</label>
+                        <input id="correcaoOM" type="text">
                     </div>
 
-
                     <div class="campo">
-                        <label for="correcaoSituacao">
-                            Situação após correção
-                        </label>
+                        <label for="correcaoSituacao">Situação após correção</label>
 
                         <select id="correcaoSituacao">
                             <option value="A revisar">A revisar</option>
@@ -776,11 +614,8 @@
                         </select>
                     </div>
 
-
                     <div class="campo campo-total">
-                        <label for="correcaoMotivo">
-                            Motivo da correção
-                        </label>
+                        <label for="correcaoMotivo">Motivo da correção</label>
 
                         <textarea
                             id="correcaoMotivo"
@@ -803,10 +638,7 @@
                         Cancelar
                     </button>
 
-                    <button
-                        class="botao-principal"
-                        type="submit"
-                    >
+                    <button class="botao-principal" type="submit">
                         Salvar correção
                     </button>
 
@@ -847,7 +679,9 @@
     </div>
 
 
-    <!-- JANELA DE REVISÃO DO HISTÓRICO -->
+    <!-- ==========================================
+         05. MODAL DE REVISÃO DO HISTÓRICO
+    =========================================== -->
 
     <div
         id="fundoModalHistorico"
@@ -863,12 +697,8 @@
         >
 
             <div class="modal-topo">
-
                 <div>
-                    <h2 id="tituloModalHistorico">
-                        Revisar registro histórico
-                    </h2>
-
+                    <h2 id="tituloModalHistorico">Revisar registro histórico</h2>
                     <p>Confira os dados antes de confirmar.</p>
                 </div>
 
@@ -880,9 +710,10 @@
                 >
                     ×
                 </button>
-
             </div>
 
+
+            <!-- Resumo do registro -->
 
             <div class="detalhes">
 
@@ -935,15 +766,12 @@
 
 
             <div class="aviso">
-
                 <strong>Observação do registro:</strong>
-
-                <p id="historicoObservacao">
-                    Nenhuma observação informada.
-                </p>
-
+                <p id="historicoObservacao">Nenhuma observação informada.</p>
             </div>
 
+
+            <!-- Ações de revisão -->
 
             <div class="acoes-revisao">
 
@@ -974,6 +802,8 @@
             </div>
 
 
+            <!-- Correção do histórico -->
+
             <form
                 id="formularioCorrecaoHistorico"
                 class="formulario-correcao"
@@ -983,7 +813,7 @@
                 <h3>Corrigir registro histórico</h3>
 
                 <p>
-                    Esta correção altera somente o cadastro histórico.
+                    Esta correção altera somente o histórico.
                     Não modifica o motor atual do equipamento.
                 </p>
 
@@ -991,54 +821,27 @@
                 <div class="grade-formulario">
 
                     <div class="campo">
-                        <label for="correcaoHistoricoMotor">
-                            Número do motor
-                        </label>
-                        <input
-                            id="correcaoHistoricoMotor"
-                            type="text"
-                            required
-                        >
+                        <label for="correcaoHistoricoMotor">Número do motor</label>
+                        <input id="correcaoHistoricoMotor" type="text" required>
                     </div>
 
-
                     <div class="campo">
-                        <label for="correcaoHistoricoEntrada">
-                            Data de entrada
-                        </label>
-                        <input
-                            id="correcaoHistoricoEntrada"
-                            type="date"
-                        >
+                        <label for="correcaoHistoricoEntrada">Data de entrada</label>
+                        <input id="correcaoHistoricoEntrada" type="date">
                     </div>
 
-
                     <div class="campo">
-                        <label for="correcaoHistoricoSaida">
-                            Data de saída
-                        </label>
-                        <input
-                            id="correcaoHistoricoSaida"
-                            type="date"
-                        >
+                        <label for="correcaoHistoricoSaida">Data de saída</label>
+                        <input id="correcaoHistoricoSaida" type="date">
                     </div>
 
-
                     <div class="campo">
-                        <label for="correcaoHistoricoOM">
-                            OM de entrada
-                        </label>
-                        <input
-                            id="correcaoHistoricoOM"
-                            type="text"
-                        >
+                        <label for="correcaoHistoricoOM">OM de entrada</label>
+                        <input id="correcaoHistoricoOM" type="text">
                     </div>
 
-
                     <div class="campo">
-                        <label for="correcaoHistoricoOMSaida">
-                            OM de saída
-                        </label>
+                        <label for="correcaoHistoricoOMSaida">OM de saída</label>
                         <input
                             id="correcaoHistoricoOMSaida"
                             type="text"
@@ -1046,17 +849,10 @@
                         >
                     </div>
 
-
                     <div class="campo">
-                        <label for="correcaoHistoricoHoras">
-                            Horas utilizadas
-                        </label>
-                        <input
-                            id="correcaoHistoricoHoras"
-                            type="text"
-                        >
+                        <label for="correcaoHistoricoHoras">Horas utilizadas</label>
+                        <input id="correcaoHistoricoHoras" type="text">
                     </div>
-
 
                     <div class="campo">
                         <label for="correcaoHistoricoSituacao">
@@ -1070,11 +866,8 @@
                         </select>
                     </div>
 
-
                     <div class="campo campo-total">
-                        <label for="correcaoHistoricoMotivo">
-                            Motivo da correção
-                        </label>
+                        <label for="correcaoHistoricoMotivo">Motivo da correção</label>
 
                         <textarea
                             id="correcaoHistoricoMotivo"
@@ -1097,10 +890,7 @@
                         Cancelar
                     </button>
 
-                    <button
-                        class="botao-principal"
-                        type="submit"
-                    >
+                    <button class="botao-principal" type="submit">
                         Salvar correção
                     </button>
 
@@ -1120,7 +910,9 @@
     </div>
 
 
-    <!-- JAVASCRIPT -->
+    <!-- ==========================================
+         06. JAVASCRIPT
+    =========================================== -->
 
     <script src="./script.js?v=8"></script>
 
