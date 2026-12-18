@@ -1481,3 +1481,164 @@ elemento("botaoCorrigirHistorico").addEventListener(
         };
 
         Object.keys(campos).forEach(function (id)
+ { elemento(id).value = campos[id]; });
+        elemento('formularioCorrecaoHistorico').hidden = false;
+    }
+);
+elemento('botaoCancelarCorrecaoHistorico').addEventListener('click', function () {
+    elemento('formularioCorrecaoHistorico').hidden = true;
+});
+elemento('formularioCorrecaoHistorico').addEventListener('submit', function (evento) {
+    evento.preventDefault();
+    const registro = obterRegistroHistorico(registroHistoricoAberto);
+    if (!registro) return;
+    const novo = {
+        motor: numeroMotor(elemento('correcaoHistoricoMotor').value),
+        entrada: elemento('correcaoHistoricoEntrada').value,
+        saida: elemento('correcaoHistoricoSaida').value,
+        omEntrada: omValida(elemento('correcaoHistoricoOM').value),
+        omSaida: omValida(elemento('correcaoHistoricoOMSaida').value),
+        horas: texto(elemento('correcaoHistoricoHoras').value),
+        situacao: elemento('correcaoHistoricoSituacao').value
+    };
+    const motivo = texto(elemento('correcaoHistoricoMotivo').value);
+    if (!novo.motor || !motivo || (novo.entrada && novo.saida && novo.saida < novo.entrada)) {
+        mostrarMensagem('mensagemHistorico', 'Verifique motor, datas e motivo.', 'erro'); return;
+    }
+    const anterior = {...registro};
+    if (!window.confirm('Salvar correção histórica?')) return;
+    Object.assign(registro, novo, {om: novo.omEntrada});
+    revisoes.push({id:gerarId(), tipo:'Correção histórica', registroId:registro.id,
+        equipamento:registro.equipamento, anterior, novo, motivo, data:new Date().toISOString()});
+    salvarDados(CHAVE_HISTORICO,historico);
+    salvarDados(CHAVE_REVISOES,revisoes);
+    atualizarTudo(); abrirRevisaoHistorico(registro.id);
+    mostrarMensagem('mensagemHistorico','Registro corrigido!','sucesso');
+});
+
+function preencherListaRtg() {
+    const campo=elemento('equipamentoMovimentacao');
+    campo.innerHTML='<option value="">Selecione</option>';
+    equipamentos.forEach(function(e) {
+        const o=document.createElement('option'); o.value=e.nome;
+        o.textContent=e.nome+' | TAG '+e.tag; campo.appendChild(o);
+    });
+}
+function atualizarMotorFormulario() {
+    const m=obterMotorAtual(elemento('equipamentoMovimentacao').value);
+    elemento('motorAtualFormulario').value=m?m.numero:'Nenhum motor cadastrado';
+}
+elemento('equipamentoMovimentacao').addEventListener('change',atualizarMotorFormulario);
+elemento('botaoLimparFormulario').addEventListener('click',function(){
+    elemento('formularioMovimentacao').reset();
+    elemento('dataMovimentacao').value=dataAtual(); atualizarMotorFormulario();
+});
+function localizarPassagemAtiva(equipamento,numero) {
+    const lista=historico.filter(r=>r.equipamento===equipamento && numeroMotor(r.motor)===numero && !r.saida);
+    return lista.length===1?lista[0]:null;
+}
+elemento('formularioMovimentacao').addEventListener('submit',function(evento){
+    evento.preventDefault();
+    const equipamento=elemento('equipamentoMovimentacao').value;
+    const tipo=elemento('tipoMovimentacao').value;
+    const anterior=obterMotorAtual(equipamento);
+    const novo=numeroMotor(elemento('motorInstalado').value);
+    const data=elemento('dataMovimentacao').value;
+    const om=omValida(elemento('ordemManutencaoFormulario').value);
+    const horas=texto(elemento('horimetroMovimentacao').value);
+    const situacao=elemento('situacaoMovimentacao').value;
+    const observacao=texto(elemento('motivoMovimentacao').value);
+    function erro(m){mostrarMensagem('mensagemFormulario',m,'erro');}
+    if(!equipamento||!data||!om){erro('Informe RTG, data e OM.');return;}
+    if(tipo==='Troca'&&!anterior){erro('Não existe motor atual para trocar.');return;}
+    if(tipo==='Instalação'&&anterior){erro('Já existe motor. Use Troca.');return;}
+    if(tipo==='Remoção'&&!anterior){erro('Não existe motor para remover.');return;}
+    if(tipo!=='Remoção'&&!novo){erro('Informe o novo motor.');return;}
+    if(anterior&&anterior.data&&data<anterior.data){erro('Data anterior à instalação atual.');return;}
+    if(anterior&&tipo!=='Remoção'&&numeroMotor(anterior.numero)===novo){erro('Novo motor igual ao atual.');return;}
+    if(novo&&motores.some(m=>numeroMotor(m.numero)===novo&&m.equipamento!==equipamento)){
+        erro('Motor instalado em outro RTG.');return;
+    }
+    const abertas=anterior?historico.filter(r=>r.equipamento===equipamento&&numeroMotor(r.motor)===numeroMotor(anterior.numero)&&!r.saida):[];
+    if(anterior&&abertas.length!==1){erro('Passagem histórica aberta ausente ou duplicada. Revise o histórico.');return;}
+    const passagem=abertas[0];
+    if(passagem&&passagem.entrada&&data<passagem.entrada){erro('Data anterior à entrada histórica.');return;}
+    if(tipo!=='Remoção'&&historico.some(r=>r.equipamento===equipamento&&numeroMotor(r.motor)===novo&&!r.saida)){
+        erro('Já existe passagem aberta para o novo motor.');return;
+    }
+    if(!window.confirm(tipo+' no '+equipamento+'\nData: '+formatarData(data)+'\nOM: '+om+'\nConfirmar?'))return;
+    const id=gerarId();
+    const novoHistorico=historico.map(r=>({...r}));
+    const novosMotores=motores.filter(m=>m.equipamento!==equipamento).map(m=>({...m}));
+    const novasMovimentacoes=[...movimentacoes]; const novasRevisoes=[...revisoes];
+    if(passagem){
+        const p=novoHistorico.find(r=>r.id===passagem.id); const antes={...p};
+        Object.assign(p,{saida:data,omSaida:om,horasSaida:horas,situacao,movimentacaoSaidaId:id});
+        novasRevisoes.push({id:gerarId(),tipo:'Encerramento de passagem',registroId:p.id,equipamento,
+            anterior:antes,novo:{...p},data:new Date().toISOString(),motivo:'Movimentação '+id});
+    }
+    if(tipo!=='Remoção'){
+        novoHistorico.push({id:gerarId(),equipamento,motor:novo,entrada:data,saida:'',om,
+            omEntrada:om,omSaida:'',horasEntrada:horas,horasSaida:'',horas:'',origem:'Portal',
+            situacao,observacao,movimentacaoEntradaId:id});
+        novosMotores.push({equipamento,numero:novo,data,om,situacao,origem:'Portal',horimetroEntrada:horas});
+    }
+    novasMovimentacoes.unshift({id,equipamento,tipo,data,motorRetirado:anterior?anterior.numero:'',
+        motorInstalado:tipo==='Remoção'?'':novo,om,horimetro:horas,situacao,observacao,modeloHistorico:'passagem-unica'});
+    try {
+        salvarDados(CHAVE_HISTORICO,novoHistorico);salvarDados(CHAVE_MOTORES,novosMotores);
+        salvarDados(CHAVE_MOVIMENTACOES,novasMovimentacoes);salvarDados(CHAVE_REVISOES,novasRevisoes);
+    } catch(e){console.error(e);erro('Falha ao salvar. Não repita a operação antes de conferir os dados.');return;}
+    historico=novoHistorico;motores=novosMotores;movimentacoes=novasMovimentacoes;revisoes=novasRevisoes;
+    atualizarTudo();atualizarMotorFormulario();
+    mostrarMensagem('mensagemFormulario','Movimentação registrada!','sucesso');
+    elemento('motorInstalado').value='';elemento('motivoMovimentacao').value='';
+});
+
+function interpretarCSV(csv){
+    const linhas=csv.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim());
+    if(!linhas.length)return [];
+    const sep=(linhas[0].match(/;/g)||[]).length>=(linhas[0].match(/,/g)||[]).length?';':',';
+    return linhas.map(l=>{const c=[];let s='',aspas=false;
+        for(let i=0;i<l.length;i++){if(l[i]==='"'){if(aspas&&l[i+1]==='"'){s+='"';i++;}else aspas=!aspas;}
+            else if(l[i]===sep&&!aspas){c.push(s.trim());s='';}else s+=l[i];}
+        c.push(s.trim());return c;});
+}
+function normalizarCabecalho(v){return texto(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function normalizarData(v){
+    const s=texto(v);if(!s||s==='0'||s==='-')return '';
+    if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+    const m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+    if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return '';
+}
+// A importação deve ser feita apenas com arquivo revisado e backup disponível.
+const entradaCSV=elemento('arquivoHistorico');
+if(entradaCSV){
+    entradaCSV.addEventListener('change',function(){
+        mostrarMensagem('mensagemImportacao','Arquivo selecionado. Faça backup antes de importar.','');
+    });
+}
+
+function exportarBackup(){
+    const backup={versao:8,exportadoEm:new Date().toISOString(),motores,historico,movimentacoes,revisoes};
+    const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;
+    a.download='backup-portal-rtg-'+dataAtual()+'.json';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const exportar=elemento('botaoExportarBackup');if(exportar)exportar.addEventListener('click',exportarBackup);
+
+function atualizarIndicadores(){
+    elemento('totalRtgs').textContent=equipamentos.length;
+    elemento('totalMotores').textContent=motores.length;
+    elemento('totalRevisar').textContent=motores.filter(m=>m.situacao!=='Confirmado').length;
+    elemento('totalHistorico').textContent=historico.length;
+}
+function atualizarTudo(){
+    mostrarEquipamentos(equipamentos);
+    mostrarEquipamentos(equipamentos,elemento('listaCadastroEquipamentos'));
+    mostrarHistorico();atualizarIndicadores();
+}
+preencherListaRtg();
+elemento('dataMovimentacao').value=dataAtual();
+atualizarTudo();
