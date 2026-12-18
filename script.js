@@ -1629,7 +1629,7 @@ function exportarBackup(){
 const exportar=elemento('botaoExportarBackup');if(exportar)exportar.addEventListener('click',exportarBackup);
 
 function atualizarIndicadores(){
-    elemento('totalRtgs').textContent=equipamentos.length;
+    elemento('totalRtg').textContent=equipamentos.length;
     elemento('totalMotores').textContent=motores.length;
     elemento('totalRevisar').textContent=motores.filter(m=>m.situacao!=='Confirmado').length;
     elemento('totalHistorico').textContent=historico.length;
