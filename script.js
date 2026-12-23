@@ -1,7 +1,7 @@
-﻿/* ==========================================================
+/* ==========================================================
    PORTAL DE CONFIABILIDADE RTG
    ARQUIVO: script.js
-   VERSÃO: 8.0
+   VERSÃO: 10.0
 
 
    FUNCIONALIDADES:
@@ -1691,6 +1691,21 @@ function abrirRevisaoHistorico(id) {
         registro.situacao === "A revisar";
 
 
+    let botaoExcluir = document.getElementById('botaoExcluirPassagemHistorico');
+    if (!botaoExcluir) {
+        botaoExcluir = document.createElement('button');
+        botaoExcluir.id = 'botaoExcluirPassagemHistorico';
+        botaoExcluir.type = 'button';
+        botaoExcluir.className = 'botao-acao-historico';
+        botaoExcluir.textContent = 'Excluir passagem';
+        botaoExcluir.style.margin = '8px';
+        botaoExcluir.addEventListener('click', excluirPassagemHistorico);
+        elemento('botaoFecharHistorico').parentElement.appendChild(botaoExcluir);
+    }
+    botaoExcluir.disabled = !registro.saida;
+    botaoExcluir.title = registro.saida ? 'Excluir esta passagem encerrada' : 'Registre a retirada antes de excluir';
+
+
     elemento("fundoModalHistorico").classList.add(
         "aberto"
     );
@@ -1703,6 +1718,26 @@ function abrirRevisaoHistorico(id) {
 }
 
 
+
+
+// Exclusão individual: somente passagens encerradas, com registro de auditoria.
+function excluirPassagemHistorico() {
+    const registro = obterRegistroHistorico(registroHistoricoAberto);
+    if (!registro) return;
+    if (!registro.saida) {
+        mostrarMensagem('mensagemHistorico', 'Esta passagem está aberta. Registre a retirada na movimentação antes de excluir.', 'erro');
+        return;
+    }
+    if (!window.confirm('Excluir definitivamente esta passagem do motor ' + registro.motor + ' no ' + registro.equipamento + '?')) return;
+    const novoHistorico = historico.filter(r => r.id !== registro.id);
+    const novasRevisoes = [...revisoes, {id:gerarId(), tipo:'Exclusão histórica', registroId:registro.id, equipamento:registro.equipamento, motor:registro.motor, anterior:{...registro}, data:new Date().toISOString()}];
+    try {
+        gravarConjunto([...motores], novoHistorico, [...movimentacoes], novasRevisoes);
+        fecharRevisaoHistorico();
+    } catch (e) {
+        mostrarMensagem('mensagemHistorico', 'Falha ao excluir: ' + e.message, 'erro');
+    }
+}
 
 
 function fecharRevisaoHistorico() {
